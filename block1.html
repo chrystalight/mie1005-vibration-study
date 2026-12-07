@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block 1 · Strings & the wave equation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+
+<header class="strip"><div class="wrap">
+  <p class="eyebrow">Block 1 · Inman §6.1–6.2</p>
+  <h1>The vibrating string</h1>
+  <p>Separation of variables, boundary conditions and initial conditions — the recipe behind every continuous-system problem this term.</p>
+</div></header>
+
+<section class="band bench"><div class="wrap">
+  <div class="bench-head">
+    <p>A string fixed at both ends can only vibrate in these shapes, called modes. Every motion it makes is a mix of them. Pick a mode, or show the forces.</p>
+    <div class="ctrls" role="group" aria-label="Mode">
+      <button id="m1" aria-pressed="true">Mode 1</button><button id="m2" aria-pressed="false">2</button><button id="m3" aria-pressed="false">3</button><button id="m4" aria-pressed="false">4</button><button id="m5" aria-pressed="false">5</button>
+    </div>
+  </div>
+  <div class="fig hero-fig"><canvas id="c1" aria-label="Animated string vibrating in the selected mode"></canvas></div>
+  <div class="ctrls" style="margin-top:10px">
+    <button id="acc" aria-pressed="false">Show restoring force</button>
+    <button id="pause">Pause</button>
+  </div>
+  <div class="readout">
+    <div><b>Allowed wavenumber</b><span id="r1"></span></div>
+    <div><b>Natural frequency</b><span id="r2"></span></div>
+    <div><b>Nodes between the ends</b><span id="r3">0</span></div>
+    <div><b>Compared to mode 1</b><span id="r4">1 × faster</span></div>
+  </div>
+  <p class="note">Red arrows show the acceleration at each point. It is largest where the string bends most — exactly what the wave equation says.</p>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 1</div>
+    <h2>Where the wave equation comes from</h2>
+    <p>Cut out a tiny piece of string. Tension \(\tau\) pulls on each end along the string's slope, so each end gets a vertical pull of about \(\tau\,\partial w/\partial x\).</p>
+    <p>If the slope differs at the two ends, those pulls don't cancel. The leftover force accelerates the piece — just \(F = ma\). Shrink the piece to zero length:</p>
+    <div class="eq">$$c^2\,\frac{\partial^2 w}{\partial x^2} = \frac{\partial^2 w}{\partial t^2}$$<small>curvature drives acceleration, with \(c = \sqrt{\tau/\rho A}\)</small></div>
+    <p>The same equation describes bars (\(c = \sqrt{E/\rho}\)) and shafts (\(c = \sqrt{G/\rho}\)). Learn it once, cover three topics — that's Block 2.</p>
+  </div>
+  <div class="fig"><canvas id="c2" aria-label="A highlighted piece of string with tension arrows at each end and the net force between them"></canvas></div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 2</div>
+    <h2>Separate space from time</h2>
+    <p>Guess the motion is a fixed shape \(X(x)\) scaled up and down over time by \(T(t)\):</p>
+    <div class="eq">$$w(x,t) = X(x)\,T(t)$$</div>
+    <p>Substitute and divide by \(XT\):</p>
+    <div class="eq">$$c^2\,\frac{X''}{X} = \frac{\ddot T}{T} = -\omega^2$$<small>left side depends only on x, right only on t — both must equal the same constant</small></div>
+    <p>That splits one hard PDE into two ODEs you already know from single-DOF systems:</p>
+    <div class="eq">$$\ddot T + \omega^2 T = 0 \;\Rightarrow\; T = A\sin\omega t + B\cos\omega t$$
+    $$X'' + \beta^2 X = 0 \;\Rightarrow\; X = a_1\sin\beta x + a_2\cos\beta x,\quad \beta=\omega/c$$</div>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c3" aria-label="Dashed fixed shape X of x, solid string equal to X times T of t, and a gauge showing T of t"></canvas></div>
+    <p class="note">Dashed: the fixed shape \(X(x)\). Solid: the actual string \(X(x)\,T(t)\). The gauge on the right is \(T(t)\) — it just oscillates, like a mass on a spring.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 3</div>
+    <h2>The boundary conditions pick the frequencies</h2>
+    <p>Both ends are clamped, so \(X(0) = 0\) and \(X(\ell) = 0\).</p>
+    <p><b>At \(x = 0\):</b> \(\sin 0 = 0\) but \(\cos 0 = 1\), so the cosine term must go: \(a_2 = 0\). Tick "Try cos βx" to watch it fail at the left end.</p>
+    <p><b>At \(x = \ell\):</b> \(a_1\sin\beta\ell = 0\). Setting \(a_1 = 0\) would mean the string never moves, so instead:</p>
+    <div class="key"><b>$$\sin\beta\ell = 0 \;\Rightarrow\; \beta\ell = n\pi \;\Rightarrow\; \beta_n = \tfrac{n\pi}{\ell}$$</b>Only whole numbers of half-waves fit between the clamps. That discreteness is why there's a list of natural frequencies, \(\omega_n = c\beta_n = n\pi c/\ell\).</div>
+    <p>Drag the slider. Most \(\beta\) values leave the right end hanging; only \(\beta\ell = \pi, 2\pi, 3\pi\dots\) land exactly on the clamp.</p>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c4" aria-label="Sine curve between two clamps; the right end shows whether it lands on zero"></canvas></div>
+    <div class="row">
+      <label for="beta">βℓ / π</label>
+      <input type="range" id="beta" min="0.2" max="5" step="0.01" value="1.37">
+      <span class="val" id="bval">1.37</span>
+    </div>
+    <div class="row">
+      <button id="prevb">Previous allowed</button><button id="nextb">Next allowed</button>
+      <button id="cosb" aria-pressed="false">Try cos βx</button>
+    </div>
+    <p class="val" id="bmsg" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 4</div>
+    <h2>Initial conditions set the mix of modes</h2>
+    <p>The equation is linear, so any sum of modes is also a solution:</p>
+    <div class="eq">$$w(x,t) = \sum_{n=1}^{\infty}\big[c_n\sin\omega_n t + d_n\cos\omega_n t\big]\sin\tfrac{n\pi x}{\ell}$$</div>
+    <p><b>Released from rest:</b> the initial velocity is zero, so every \(c_n = 0\).</p>
+    <p><b>Initial shape \(w_0(x)\):</b> multiply both sides by \(\sin(m\pi x/\ell)\) and integrate. Every term except \(n = m\) integrates to zero — that's orthogonality. What's left is:</p>
+    <div class="eq">$$d_n = \frac{2}{\ell}\int_0^{\ell} w_0(x)\sin\tfrac{n\pi x}{\ell}\,dx$$<small>how much the starting shape resembles mode n; usually done by parts</small></div>
+    <p>Pluck the string, add modes until the sum matches the shape, then release. Watch the kink split and travel. The worked problem below does the centred pluck in full.</p>
+  </div>
+  <div class="side">
+    <div class="fig" style="min-height:400px"><canvas id="c5" aria-label="Plucked string shape, its sum of modes, and bars showing each mode's coefficient"></canvas></div>
+    <div class="row"><label for="pa">Pluck point a/ℓ</label><input type="range" id="pa" min="0.08" max="0.5" step="0.01" value="0.25"><span class="val" id="paval">0.25</span></div>
+    <div class="row"><label for="nm">Modes in the sum</label><input type="range" id="nm" min="1" max="25" step="1" value="3"><span class="val" id="nmval">3</span></div>
+    <div class="row"><button id="rel">Release</button><span class="note" id="fit"></span></div>
+    <p class="note">Grey: the plucked starting shape. Blue: the sum of the first N modes. Bars: \(d_1, d_2,\dots\) (signed). Slide to \(a/\ell=0.50\) to see the symmetric pluck worked below — the even bars vanish.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="quiz" id="quiz"><h2>Check your understanding</h2><p class="sub">Click an answer for instant feedback. Wrong answers explain the slip; retry until it clicks.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap worked">
+  <h2>Worked problem — the centred triangular pluck</h2>
+  <p class="sub">The one from your continuous-systems notes. Try each step yourself first, then open “Show this step” to check.</p>
+  <div class="prob">
+    <div>
+      <h3>Symmetric pluck of a fixed–fixed string</h3>
+      <p class="statement">A string of length \(\ell\), fixed at both ends, is pulled into a symmetric triangle: lifted to height \(h\) at the midpoint \(x=\ell/2\) with straight segments to each end, then <b>released from rest</b>. Find the motion \(w(x,t)\).</p>
+      <div class="gf"><b>Given / find</b>
+        <div>BCs: \(w(0,t)=w(\ell,t)=0\)</div>
+        <div>ICs: \(w(x,0)=w_0(x)\) (the triangle), \(\;\dot w(x,0)=0\)</div>
+        <div>Find: \(w(x,t)\) as a sum of modes</div>
+      </div>
+      <p class="try">Try each step yourself first, then open “Show this step”.</p>
+    </div>
+    <div class="probfig" aria-hidden="true">
+      <svg viewBox="0 0 240 150">
+        <line x1="20" y1="110" x2="220" y2="110" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 5"/>
+        <line x1="20" y1="80" x2="20" y2="140" stroke="var(--ink)" stroke-width="3"/>
+        <line x1="220" y1="80" x2="220" y2="140" stroke="var(--ink)" stroke-width="3"/>
+        <polyline points="20,110 120,45 220,110" fill="none" stroke="var(--cobalt)" stroke-width="3"/>
+        <line x1="120" y1="110" x2="120" y2="45" stroke="var(--red)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <circle cx="120" cy="45" r="3.5" fill="var(--red)"/>
+        <text x="128" y="70" fill="var(--muted)" font-size="12" font-family="Inter">h</text>
+        <text x="14" y="134" fill="var(--muted)" font-size="11" font-family="Inter">0</text>
+        <text x="112" y="134" fill="var(--muted)" font-size="11" font-family="Inter">ℓ/2</text>
+        <text x="210" y="134" fill="var(--muted)" font-size="11" font-family="Inter">ℓ</text>
+      </svg>
+    </div>
+  </div>
+
+  <ol class="wsteps">
+    <li class="wstep">
+      <h3><span class="sx">Step 1</span> — Start from the fixed–fixed modes</h3>
+      <p class="guide">You already have the general solution for a string clamped at both ends. Write it down.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>Each mode is \(\sin\beta_n x\) with \(\beta_n=n\pi/\ell\), riding a time oscillation at \(\omega_n=c\beta_n\). Superpose them:</p>
+        $$w(x,t)=\sum_{n=1}^{\infty}\big[c_n\sin\omega_n t + d_n\cos\omega_n t\big]\sin\tfrac{n\pi x}{\ell}$$
+        <p>Two sets of unknowns, \(c_n\) and \(d_n\), fixed by the two initial conditions.</p>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 2</span> — Use “released from rest” to kill \(c_n\)</h3>
+      <p class="guide">Differentiate with respect to \(t\), then set \(t=0\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\dot w(x,t)=\sum_{n=1}^{\infty}\omega_n\big[c_n\cos\omega_n t - d_n\sin\omega_n t\big]\sin\tfrac{n\pi x}{\ell}$$
+        <p>At \(t=0\): \(\cos0=1,\ \sin0=0\), so</p>
+        $$\dot w(x,0)=\sum_{n=1}^{\infty}\omega_n c_n\sin\tfrac{n\pi x}{\ell}=0$$
+        <p>The only way a sum of independent modes is zero everywhere is if each coefficient is zero.</p>
+        $$\boxed{c_n = 0 \ \text{ for all } n}$$
+      </div></details>
+    </li>
+
+    <li class="wstep tool">
+      <h3><span class="sx">Tool</span> — Orthogonality projects out one coefficient</h3>
+      <p class="guide">To isolate \(d_n\), multiply by \(\sin(m\pi x/\ell)\) and integrate over the length.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>The mode shapes are orthogonal on \([0,\ell]\):</p>
+        $$\int_0^{\ell}\sin\tfrac{n\pi x}{\ell}\sin\tfrac{m\pi x}{\ell}\,dx=\begin{cases}0 & n\neq m\\[2pt] \ell/2 & n=m\end{cases}$$
+        <p>So projecting \(w(x,0)=w_0(x)\) onto mode \(n\) leaves a single term:</p>
+        $$\boxed{\,d_n=\frac{2}{\ell}\int_0^{\ell} w_0(x)\sin\tfrac{n\pi x}{\ell}\,dx\,}$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 3</span> — Write the triangle as a piecewise function</h3>
+      <p class="guide">Two straight lines: up to the peak, then down. Find the slope of each.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>Rising from \((0,0)\) to \((\ell/2,h)\) has slope \(2h/\ell\); falling back to \((\ell,0)\) is its mirror:</p>
+        $$w_0(x)=\begin{cases}\dfrac{2h}{\ell}\,x, & 0\le x\le \tfrac{\ell}{2}\\[6pt]\dfrac{2h}{\ell}\,(\ell-x), & \tfrac{\ell}{2}\le x\le \ell\end{cases}$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 4</span> — Split the integral at the peak</h3>
+      <p class="guide">The formula changes at \(x=\ell/2\), so break the integral there.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$d_n=\frac{2}{\ell}\left[\int_0^{\ell/2}\frac{2h}{\ell}x\,\sin\tfrac{n\pi x}{\ell}\,dx+\int_{\ell/2}^{\ell}\frac{2h}{\ell}(\ell-x)\sin\tfrac{n\pi x}{\ell}\,dx\right]$$
+        <p>Factor the constants out front:</p>
+        $$d_n=\frac{4h}{\ell^2}\left[\underbrace{\int_0^{\ell/2}x\sin\tfrac{n\pi x}{\ell}dx}_{I_1}+\underbrace{\int_{\ell/2}^{\ell}(\ell-x)\sin\tfrac{n\pi x}{\ell}dx}_{I_2}\right]$$
+      </div></details>
+    </li>
+
+    <li class="wstep tool">
+      <h3><span class="sx">Tool</span> — Integration by parts for \(\int x\sin(ax)\,dx\)</h3>
+      <p class="guide">Recall \(\int u\,dv = uv-\int v\,du\). Pick \(u=x\) (it simplifies when differentiated).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>With \(a=\dfrac{n\pi}{\ell}\): choose \(u=x,\ dv=\sin(ax)\,dx\). Then</p>
+        $$du=dx,\qquad v=-\tfrac{1}{a}\cos(ax)$$
+        <p>So</p>
+        $$\int x\sin(ax)\,dx=-\frac{x}{a}\cos(ax)+\frac{1}{a}\int\cos(ax)\,dx=-\frac{x}{a}\cos(ax)+\frac{1}{a^2}\sin(ax)$$
+        <p class="chk">Check: differentiate the right side and you recover \(x\sin(ax)\).</p>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 5</span> — Evaluate the two pieces (watch the sign)</h3>
+      <p class="guide">Apply the tool to \(I_1\); for \(I_2\) the substitution \(u=\ell-x\) flips a sign.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>With \(a=n\pi/\ell\), note \(\cos\!\big(\tfrac{n\pi}{2}\big)\) appears at the midpoint and \(a\ell=n\pi\) at the end. Carrying the algebra through, both pieces contribute the same midpoint term and the end terms cancel:</p>
+        $$I_1+I_2=\frac{2}{a^2}\sin\!\frac{a\ell}{2}=\frac{2\ell^2}{n^2\pi^2}\sin\!\frac{n\pi}{2}$$
+        <div class="trap"><b>Sign trap:</b> in \(I_2\) the natural substitution is \(u=\ell-x\Rightarrow du=-dx\). That extra minus is exactly what makes the two end contributions cancel instead of doubling.</div>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 6</span> — Assemble \(d_n\)</h3>
+      <p class="guide">Multiply by the \(4h/\ell^2\) you factored out.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$d_n=\frac{4h}{\ell^2}\cdot\frac{2\ell^2}{n^2\pi^2}\sin\frac{n\pi}{2}=\boxed{\dfrac{8h}{\pi^2 n^2}\sin\dfrac{n\pi}{2}}$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 7</span> — Read off the pattern</h3>
+      <p class="guide">Evaluate \(\sin(n\pi/2)\) for \(n=1,2,3,4,\dots\) What happens to the even modes?</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\sin\frac{n\pi}{2}=1,\,0,\,-1,\,0,\,1,\dots \quad(n=1,2,3,4,5,\dots)$$
+        <p>So every <b>even</b> mode has \(d_n=0\). The first few non-zero coefficients:</p>
+        $$d_1=\frac{8h}{\pi^2},\quad d_3=-\frac{8h}{9\pi^2},\quad d_5=\frac{8h}{25\pi^2},\dots$$
+        <p><b>Why:</b> the triangle is symmetric about \(x=\ell/2\), which is a <i>node</i> of every even mode — a symmetric shape simply contains no anti-symmetric content.</p>
+      </div></details>
+    </li>
+
+    <li class="final">
+      <h3>Final answer</h3>
+      $$\boxed{\,w(x,t)=\sum_{n\ \text{odd}}\frac{8h}{\pi^2 n^2}\sin\frac{n\pi}{2}\,\cos\frac{n\pi c\,t}{\ell}\,\sin\frac{n\pi x}{\ell}\,}$$
+      <p class="series">First terms: \(w\approx \dfrac{8h}{\pi^2}\Big[\sin\tfrac{\pi x}{\ell}\cos\tfrac{\pi ct}{\ell}-\tfrac{1}{9}\sin\tfrac{3\pi x}{\ell}\cos\tfrac{3\pi ct}{\ell}+\tfrac{1}{25}\sin\tfrac{5\pi x}{\ell}\cos\tfrac{5\pi ct}{\ell}-\cdots\Big]\).</p>
+      <p class="note">Tie it back: set the pluck point to <b>a/ℓ = 0.50</b> in the Step-4 figure. The \(d_2, d_4,\dots\) bars drop to zero — exactly the “even modes vanish” result you just derived.</p>
+    </li>
+  </ol>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:16px">The recipe for every Chapter 6 problem</h2>
+  <div class="recipe">
+    <div><div class="n">1</div><h3>General solution</h3><p>Sines and cosines for strings, bars and shafts. Beams add sinh and cosh.</p></div>
+    <div><div class="n">2</div><h3>Boundary conditions</h3><p>They remove constants and leave an equation like \(\sin\beta\ell = 0\).</p></div>
+    <div><div class="n">3</div><h3>Eigenvalues</h3><p>Solve for \(\beta_n\), then \(\omega_n = c\beta_n\) (beams: \(\omega_n = c\beta_n^2\)).</p></div>
+    <div><div class="n">4</div><h3>Initial conditions</h3><p>Find \(c_n\) and \(d_n\) with the orthogonality integrals.</p></div>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>System</th><th>Displacement</th><th>Wave speed c</th><th>Fixed end</th><th>Free end</th></tr></thead>
+    <tbody>
+      <tr><td>String</td><td>transverse w</td><td>\(\sqrt{\tau/\rho A}\)</td><td>\(X = 0\)</td><td>rare</td></tr>
+      <tr><td>Bar</td><td>axial w</td><td>\(\sqrt{E/\rho}\)</td><td>\(X = 0\)</td><td>\(X' = 0\)</td></tr>
+      <tr><td>Shaft</td><td>twist θ</td><td>\(\sqrt{G/\rho}\)</td><td>\(\Theta = 0\)</td><td>\(\Theta' = 0\)</td></tr>
+    </tbody>
+  </table></div>
+  <nav class="pager" id="pager" aria-label="Lesson navigation" style="margin-top:22px"></nav>
+</div></section>
+
+<script>window.PAGE=1;</script>
+<script src="shared.js"></script>
+<script>
+{
+const V=window.VIB, $=V.$, PI=V.PI;
+const sub=['₀','₁','₂','₃','₄','₅'];
+
+/* hero */
+let n=1,showAcc=false;
+const setMode=k=>{n=k;for(let i=1;i<=5;i++)$('m'+i).setAttribute('aria-pressed',String(i===k));
+ V.tex($('r1'),'\\beta_'+k+'\\ell = '+k+'\\pi','b'+sub[k]+'l = '+k+'pi');
+ V.tex($('r2'),'\\omega_'+k+' = '+(k===1?'':k)+'\\pi c/\\ell','w'+sub[k]+' = '+(k===1?'':k)+'pi c/l');
+ $('r3').textContent=String(k-1);$('r4').textContent=k+' × faster';};
+for(let i=1;i<=5;i++)$('m'+i).addEventListener('click',()=>setMode(i));
+V.ready(()=>setMode(1));
+$('acc').addEventListener('click',e=>{showAcc=!showAcc;e.currentTarget.setAttribute('aria-pressed',String(showAcc));});
+V.wirePause($('pause'));
+V.anim(()=>{const T=V.time(),col=V.col,{x,W,H}=V.fit($('c1'));const m=Math.max(30,W*.06),y0=H/2,amp=H*.32;const ct=Math.cos(n*PI*T);
+ V.base(x,m,W,y0);V.curve(x,m,W,y0,amp,u=>Math.sin(n*PI*u),col.line,1.5,[3,5]);V.curve(x,m,W,y0,amp,u=>-Math.sin(n*PI*u),col.line,1.5,[3,5]);
+ if(showAcc){for(let i=1;i<24;i++){const u=i/24,w=Math.sin(n*PI*u)*ct,px=m+u*(W-2*m),py=y0-amp*w;V.arrow(x,px,py,px,py+amp*w*.55,col.red,2);}}
+ V.curve(x,m,W,y0,amp,u=>Math.sin(n*PI*u)*ct,col.cobalt,3.5);
+ for(let k=1;k<n;k++){V.dot(x,m+k/n*(W-2*m),y0,6,col.red);}
+ if(n>1)V.label(x,'node',m+(W-2*m)/n,y0+24,col.red);
+ V.wall(x,m,y0,-1);V.wall(x,W-m,y0,1);V.label(x,'x = 0',m,y0+50);V.label(x,'x = ℓ',W-m,y0+50);});
+
+/* step 1 */
+V.anim(()=>{const T=V.time(),col=V.col,{x,W,H}=V.fit($('c2'));const m=Math.max(30,W*.06),y0=H*.62,amp=H*.42,L=W-2*m;const ct=Math.cos(PI*T*.5);
+ const f=u=>Math.sin(PI*u)*ct,fp=u=>PI*Math.cos(PI*u)*ct;V.base(x,m,W,y0);V.curve(x,m,W,y0,amp,f,col.cobalt,3);
+ const u1=.38,u2=.62;x.save();x.strokeStyle=col.red;x.lineWidth=6;x.globalAlpha=.35;x.beginPath();for(let i=0;i<=40;i++){const u=u1+(u2-u1)*i/40,X=m+u*L,Y=y0-amp*f(u);i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();x.restore();
+ const tip=(u,s)=>{const X=m+u*L,Y=y0-amp*f(u),tx=L,ty=-amp*fp(u),k=Math.hypot(tx,ty),len=Math.min(70,W*.12);V.arrow(x,X,Y,X+s*tx/k*len,Y+s*ty/k*len,col.ink,2.5);V.label(x,'τ',X+s*tx/k*(len+14),Y+s*ty/k*(len+14)+4,col.ink);};
+ tip(u1,-1);tip(u2,1);
+ const net=(fp(u2)-fp(u1))/(2*PI*Math.sin(PI*(u2-u1)/2)),Xm=m+.5*L,Ym=y0-amp*f(.5);V.arrow(x,Xm,Ym,Xm,Ym-net*H*.28,col.red,3);
+ if(Math.abs(net)>.25)V.label(x,'net force',Xm+12,Ym-net*H*.14,col.red,'left');
+ V.wall(x,m,y0,-1);V.wall(x,W-m,y0,1);});
+
+/* step 2 */
+V.anim(()=>{const T=V.time(),col=V.col,{x,W,H}=V.fit($('c3'));const gw=Math.max(70,W*.16),m=Math.max(26,W*.05),Ws=W-gw,y0=H/2,amp=H*.32;const Tt=Math.cos(3*PI*T*.3);
+ V.base(x,m,Ws,y0);V.curve(x,m,Ws,y0,amp,u=>Math.sin(3*PI*u),col.muted,2,[6,6]);V.curve(x,m,Ws,y0,amp,u=>Math.sin(3*PI*u)*Tt,col.cobalt,3.5);V.wall(x,m,y0,-1);V.wall(x,Ws-m,y0,1);V.label(x,'X(x)',m+(Ws-2*m)/6,y0-amp-10,col.muted);
+ const gx=Ws+gw/2-6;x.fillStyle=col.line;x.fillRect(gx,y0-amp,12,2*amp);x.fillStyle=col.cobalt;const top=Math.min(y0,y0-amp*Tt);x.fillRect(gx,top,12,Math.abs(amp*Tt));x.fillStyle=col.ink;x.fillRect(gx-8,y0-1,28,2);V.label(x,'T(t)',gx+6,y0-amp-10,col.ink);V.label(x,'+1',gx-14,y0-amp+10,col.muted,'right');V.label(x,'−1',gx-14,y0+amp,col.muted,'right');});
+
+/* step 3 */
+let useCos=false;
+const bmsg=()=>{const k=+$('beta').value;$('bval').textContent=k.toFixed(2);const end=useCos?Math.cos(k*PI):Math.sin(k*PI);const el=$('bmsg');if(useCos){el.className='val bad';el.textContent='cos βx gives X(0) = 1. The left clamp is violated, so a₂ = 0.';return;}if(Math.abs(end)<.03){el.className='val ok';el.textContent='βℓ = '+Math.round(k)+'π. Allowed: this is mode '+Math.round(k)+'.';}else{el.className='val bad';el.textContent='X(ℓ) = sin βℓ = '+end.toFixed(2)+'. Not zero, so the right end can\'t be clamped.';}};
+$('beta').addEventListener('input',bmsg);
+$('prevb').addEventListener('click',()=>{const k=+$('beta').value;$('beta').value=String(Math.max(1,Math.ceil(k-1.001)));bmsg();});
+$('nextb').addEventListener('click',()=>{const k=+$('beta').value;$('beta').value=String(Math.min(5,Math.floor(k+1.001)));bmsg();});
+$('cosb').addEventListener('click',e=>{useCos=!useCos;e.currentTarget.setAttribute('aria-pressed',String(useCos));bmsg();});
+bmsg();
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c4'));const m=Math.max(30,W*.07),y0=H/2,amp=H*.32;const k=+$('beta').value;const f=u=>useCos?Math.cos(k*PI*u):Math.sin(k*PI*u);V.base(x,m,W,y0);V.wall(x,m,y0,-1);V.wall(x,W-m,y0,1);V.curve(x,m,W,y0,amp,f,col.cobalt,3.5);
+ const end=(u,px)=>{const v=f(u),ok=Math.abs(v)<.03,c=ok?col.green:col.red;if(!ok){x.save();x.strokeStyle=c;x.lineWidth=2;x.setLineDash([4,4]);x.beginPath();x.moveTo(px,y0);x.lineTo(px,y0-amp*v);x.stroke();x.restore();}V.dot(x,px,y0-amp*v,7,c);};
+ end(0,m);end(1,W-m);V.label(x,'X(0)',m,y0+50);V.label(x,'X(ℓ)',W-m,y0+50);});
+
+/* step 4 */
+let d=[],releasedAt=-1;
+const calc=()=>{const a=+$('pa').value,N=+$('nm').value;$('paval').textContent=a.toFixed(2);$('nmval').textContent=String(N);d=[];for(let k=1;k<=N;k++)d.push(2*Math.sin(k*PI*a)/(k*k*PI*PI*a*(1-a)));const w0=u=>u<a?u/a:(1-u)/(1-a);let e=0;for(let i=0;i<=200;i++){const u=i/200;let s=0;for(let k=1;k<=N;k++)s+=d[k-1]*Math.sin(k*PI*u);e=Math.max(e,Math.abs(s-w0(u)));}$('fit').textContent='Largest gap from the pluck shape: '+(e*100).toFixed(1)+'% of the pluck height';};
+$('pa').addEventListener('input',()=>{releasedAt=-1;$('rel').textContent='Release';calc();});
+$('nm').addEventListener('input',calc);
+$('rel').addEventListener('click',()=>{if(releasedAt<0){releasedAt=V.time();$('rel').textContent='Reset';}else{releasedAt=-1;$('rel').textContent='Release';}});
+calc();
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c5'));const m=Math.max(30,W*.07),y0=H*.38,amp=H*.26;const a=+$('pa').value,N=d.length;const w0=u=>u<a?u/a:(1-u)/(1-a);
+ const t5=releasedAt<0?0:(V.time()-releasedAt);
+ V.base(x,m,W,y0);V.curve(x,m,W,y0,amp,w0,col.muted,releasedAt<0?3:1.5,releasedAt<0?[]:[4,5]);
+ V.curve(x,m,W,y0,amp,u=>{let s=0;for(let k=1;k<=N;k++)s+=d[k-1]*Math.cos(k*PI*t5*.5)*Math.sin(k*PI*u);return s;},col.cobalt,3);
+ V.wall(x,m,y0,-1);V.wall(x,W-m,y0,1);
+ const by=H*.84,bh=H*.12;x.fillStyle=col.line;x.fillRect(m,by-.5,W-2*m,1);const dm=Math.max(...d.map(Math.abs)),bw=(W-2*m)/Math.max(N,8);
+ d.forEach((v,i)=>{const px=m+i*bw+bw*.2,h=v/dm*bh;x.fillStyle=v>=0?col.cobalt:col.red;x.fillRect(px,h>=0?by-h:by,bw*.6,Math.abs(h));if(N<=12||(i+1)%5===0||i===0)V.label(x,'d'+(i+1),px+bw*.3,by+bh+16);});});
+
+/* quiz */
+V.quiz('quiz',[
+ {q:'A steel bar and a steel string both follow \\(c^2 w_{xx}=w_{tt}\\). What makes the bar\'s wave speed \\(c\\)?',
+  opts:['\\(\\sqrt{\\tau/\\rho A}\\), same as the string','\\(\\sqrt{E/\\rho}\\) — stiffness over density','\\(\\sqrt{EI/\\rho A}\\), like a beam','It has none; bars don\'t vibrate axially'],correct:1,
+  why:['That\'s the string. A bar\'s restoring effect is axial stiffness E, not tension τ.','Right — axial stiffness E over density ρ. Shafts use √(G/ρ).','That\'s the beam constant (4th-order equation).','Bars absolutely vibrate axially — that\'s §6.3.']},
+ {q:'At a clamped left end we drop the cosine term (\\(a_2=0\\)). Why the cosine?',
+  opts:['\\(\\cos 0 = 0\\)','\\(\\sin 0 = 0\\) but \\(\\cos 0 = 1\\), so only the cosine violates \\(X(0)=0\\)','Cosines aren\'t solutions of that ODE','It\'s arbitrary'],correct:1,
+  why:['cos 0 = 1, not 0.','Exactly — the sine already vanishes at 0; the cosine equals 1, so its coefficient must be zero.','Both sin and cos solve that ODE.','The BC specifically kills the term that is non-zero at x=0.']},
+ {q:'For a fixed–fixed string, \\(\\beta_n=n\\pi/\\ell\\). Where does the discreteness come from?',
+  opts:['The initial shape','\\(\\sin\\beta\\ell = 0\\) forces \\(\\beta\\ell\\) to be a whole multiple of \\(\\pi\\)','Damping','Tension is quantised'],correct:1,
+  why:['Initial conditions set the mix of modes, not which exist.','Right — the right-end BC gives sin βℓ = 0, so only βℓ = π, 2π, 3π… fit.','No damping here.','Tension is continuous; it sets c.']},
+ {q:'For the string, \\(\\omega_n = c\\beta_n\\). A classmate writes \\(\\omega_n = c\\beta_n^2\\). That belongs to…',
+  opts:['nothing — both are fine','the beam, 4th-order so \\(\\omega_n=c\\beta_n^2\\)','the bar, which uses \\(\\beta^3\\)','the membrane'],correct:1,
+  why:['They\'re different relations.','Right — the squared relation is the Euler–Bernoulli beam (Block 3).','Bars are 2nd-order like strings: ωₙ = cβₙ.','Membranes give ω = c√(α²+γ²).']},
+ {q:'A string released from rest has which coefficients zero?',
+  opts:['all \\(d_n\\)','all \\(c_n\\), because the initial velocity is zero','both','neither'],correct:1,
+  why:['dₙ carry the initial shape.','Right — ẇ(x,0)=0 kills every sin ωₙt term, so cₙ = 0.','Then it would never move.','The velocity condition removes the cₙ.']},
+ {q:'In the \\(d_n\\) integral, cross terms (\\(n\\neq m\\)) vanish. That property is…',
+  opts:['linearity','orthogonality of the mode shapes','superposition','the boundary conditions'],correct:1,
+  why:['Linearity lets you add modes.','Right — ∫ sin(nπx/ℓ)sin(mπx/ℓ)dx = 0 for n≠m isolates each coefficient.','Superposition is why the sum is a solution.','BCs set which modes exist.']}
+],1);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block 4 · Damping & forced response</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+
+<header class="strip"><div class="wrap">
+  <p class="eyebrow">Block 4 · Inman §6.7–6.8</p>
+  <h1>Damping & forced response</h1>
+  <p>The big idea: once you have the modes, a continuous system is just a stack of independent single-DOF oscillators. Damping and forcing act on each one separately.</p>
+</div></header>
+
+<section class="band bench"><div class="wrap">
+  <div class="bench-head">
+    <p>A string plucked into a mix of modes, now with modal damping. Raise \(\zeta\) and watch the wobble die — and notice the higher modes fade first.</p>
+    <div class="ctrls">
+      <label for="z0" style="font-weight:600;font-size:15px">Damping ζ</label>
+      <input type="range" id="z0" min="0" max="0.25" step="0.005" value="0.04"><span class="val" id="z0v">0.04</span>
+      <button id="strike">Pluck again</button><button id="pause">Pause</button>
+    </div>
+  </div>
+  <div class="fig hero-fig"><canvas id="c1" aria-label="A damped string vibrating as a decaying sum of modes"></canvas></div>
+  <div class="readout">
+    <div><b>Damping ratio</b><span id="r1"></span></div>
+    <div><b>Damped freq (mode 1)</b><span id="r2"></span></div>
+    <div><b>Mode 3 vs mode 1 decay</b><span>3× faster</span></div>
+    <div><b>Model</b><span>modal damping</span></div>
+  </div>
+  <p class="note">With one \(\zeta\) shared by all modes, the decay rate is \(\zeta\omega_n\) — so mode 3 (triple the frequency) decays about three times as fast. That's why struck strings turn pure.</p>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 1</div>
+    <h2>Every mode is a single-DOF oscillator</h2>
+    <p>Write the motion as a sum of modes, \(w(x,t) = \sum X_n(x) T_n(t)\), and substitute. Orthogonality decouples the equations — each \(T_n\) obeys the mass-spring-damper equation you already know:</p>
+    <div class="eq">$$\ddot T_n + 2\zeta_n\omega_n \dot T_n + \omega_n^2 T_n = f_n(t)$$<small>one independent SDOF per mode; \(f_n(t)\) is the force projected onto mode n</small></div>
+    <p>So all of single-DOF theory — free decay, resonance, impulse response — applies mode by mode. Nothing new, just applied N times.</p>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c2" aria-label="A mass on a spring and damper tracing a decaying sinusoid"></canvas></div>
+    <p class="note">Mode n in disguise: a mass on a spring (\(\omega_n\)) and dashpot (\(\zeta_n\)). Its trace is the decaying sinusoid on the right.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 2</div>
+    <h2>Modal damping: ζ and the damped frequency</h2>
+    <p>Each mode decays under an envelope \(e^{-\zeta\omega_n t}\) and oscillates at a slightly lowered frequency:</p>
+    <div class="eq">$$\omega_{dn} = \omega_n \sqrt{1 - \zeta_n^2}$$<small>for light damping (\(\zeta \approx 0.01\text{–}0.05\)) this is barely below \(\omega_n\)</small></div>
+    <p>Two things to carry to the exam: the envelope rate is \(\zeta\omega_n\) (grows with mode number), and \(\omega_{dn}\) is only slightly less than \(\omega_n\) unless \(\zeta\) is large.</p>
+    <div class="key"><b>Why high modes vanish:</b> same \(\zeta\), bigger \(\omega_n\) → faster \(e^{-\zeta\omega_n t}\). A struck string's timbre mellows within a second.</div>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c3" aria-label="A decaying sinusoid with its exponential envelope; slider controls zeta"></canvas></div>
+    <div class="row"><label for="z1">ζ</label><input type="range" id="z1" min="0" max="0.5" step="0.005" value="0.1"><span class="val" id="z1v">0.10</span></div>
+    <p class="val" id="z1msg"></p>
+    <p class="note">Grey: the envelope \(\pm e^{-\zeta\omega t}\). Blue: the response. At \(\zeta = 1\) it stops oscillating (critically damped) — but modal \(\zeta\) is usually tiny.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 3</div>
+    <h2>Where you hit decides what rings</h2>
+    <p>A point force at \(x_0\) drives mode n in proportion to that mode's shape there, \(X_n(x_0)\). The impulse response of the whole system is the <b>Duhamel integral</b> applied to each mode:</p>
+    <div class="eq">$$T_n(t) = \frac{1}{\omega_{dn}}\int_0^t f_n(\tau)\,e^{-\zeta\omega_n(t-\tau)}\sin\omega_{dn}(t-\tau)\,d\tau$$<small>a convolution of the modal force with the mode's impulse response</small></div>
+    <div class="key"><b>Hit a node, miss the mode.</b> If \(x_0\) sits on a node of mode n, then \(X_n(x_0) = 0\) and that mode gets zero energy — however hard you hit.</div>
+    <p>Drag the strike point. The bars show each mode's participation \(|\sin(n\pi x_0)|\); the string above rings down with exactly that mix.</p>
+  </div>
+  <div class="side">
+    <div class="fig" style="min-height:400px"><canvas id="c4" aria-label="Fixed-fixed string struck at a point, with bars showing each mode's participation"></canvas></div>
+    <div class="row"><label for="x0">Strike point x₀/ℓ</label><input type="range" id="x0" min="0.02" max="0.98" step="0.01" value="0.5"><span class="val" id="x0v">0.50</span></div>
+    <p class="val" id="x0msg" aria-live="polite"></p>
+    <p class="note">Bars: participation \(|X_n(x_0)|\) for modes 1–6. A bar at zero = that mode isn't excited. Try \(x_0 = 0.50\): the even modes vanish.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="quiz" id="quiz"><h2>Check your understanding</h2><p class="sub">Instant feedback; retry until it clicks.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap worked">
+  <h2>Worked problem — damped cantilever bar (Problem 6.56)</h2>
+  <p class="sub">Modal damping with initial conditions. Watch the phase angle and the integration by parts.</p>
+  <div class="prob">
+    <div>
+      <h3>Free response of a lightly-damped clamped–free bar</h3>
+      <p class="statement">A clamped–free bar has modal damping ratio \(\zeta=0.01\) in every mode. It starts from the shape \(w(x,0)=2\,(x/L)\) cm and is released from rest, \(\dot w(x,0)=0\). Find the response \(w(x,t)\).</p>
+      <div class="gf"><b>Given / find</b>
+        <div>Modes: \(X_n=\sin\sigma_n x,\ \sigma_n=\tfrac{(2n-1)\pi}{2L}\)</div>
+        <div>ICs: \(w(x,0)=2x/L\), \(\ \dot w(x,0)=0\); \(\zeta=0.01\)</div>
+        <div>Find: \(w(x,t)\)</div>
+      </div>
+      <p class="try">Try each step yourself first, then open “Show this step”.</p>
+    </div>
+    <div class="probfig" aria-hidden="true">
+      <svg viewBox="0 0 240 120">
+        <line x1="28" y1="26" x2="28" y2="94" stroke="var(--ink)" stroke-width="3"/>
+        <line x1="28" y1="34" x2="38" y2="42" stroke="var(--ink)"/><line x1="28" y1="48" x2="38" y2="56" stroke="var(--ink)"/><line x1="28" y1="62" x2="38" y2="70" stroke="var(--ink)"/>
+        <line x1="40" y1="60" x2="60" y2="60" stroke="var(--line)" stroke-dasharray="4 4"/>
+        <path d="M60 60 Q 140 60 210 45" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <path d="M60 60 Q 140 72 210 86" fill="none" stroke="var(--cobalt)" stroke-width="2.5"/>
+        <path d="M60 60 Q 140 50 210 40" fill="none" stroke="var(--cobalt)" stroke-width="1.4" opacity="0.5"/>
+        <text x="150" y="108" fill="var(--muted)" font-size="11" font-family="Inter">decaying ring-down</text>
+      </svg>
+    </div>
+  </div>
+
+  <ol class="wsteps">
+    <li class="wstep">
+      <h3><span class="sx">Step 1</span> — Write the damped modal solution</h3>
+      <p class="guide">Each mode is an underdamped SDOF oscillator with its own amplitude and phase.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$w(x,t)=\sum_{n=1}^{\infty} A_n\,e^{-\zeta\omega_n t}\sin(\omega_{dn}t+\phi_n)\,\sin\sigma_n x$$
+        <p>with \(\omega_n=\sigma_n\sqrt{E/\rho}\) and \(\omega_{dn}=\omega_n\sqrt{1-\zeta^2}\). Two unknowns per mode, \(A_n\) and \(\phi_n\).</p>
+      </div></details>
+    </li>
+
+    <li class="wstep tool">
+      <h3><span class="sx">Tool</span> — Differentiate a product with decay</h3>
+      <p class="guide">You'll need \(\dot w\). Differentiate \(e^{-\zeta\omega_n t}\sin(\omega_{dn}t+\phi_n)\) with the product rule.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\frac{d}{dt}\Big[e^{-\zeta\omega_n t}\sin(\omega_{dn}t+\phi_n)\Big]=e^{-\zeta\omega_n t}\Big[-\zeta\omega_n\sin(\omega_{dn}t+\phi_n)+\omega_{dn}\cos(\omega_{dn}t+\phi_n)\Big]$$
+        <p>The decay differentiates to \(-\zeta\omega_n\) times itself; the sine differentiates to \(\omega_{dn}\cos\).</p>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 2</span> — Zero initial velocity sets the phase \(\phi_n\)</h3>
+      <p class="guide">Set \(\dot w(x,0)=0\). Each mode independently must give zero.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$-\zeta\omega_n\sin\phi_n+\omega_{dn}\cos\phi_n=0\;\Rightarrow\;\tan\phi_n=\frac{\omega_{dn}}{\zeta\omega_n}=\frac{\sqrt{1-\zeta^2}}{\zeta}$$
+        <p>Put \(\zeta=0.01\):</p>
+        $$\tan\phi_n=\frac{\sqrt{1-0.01^2}}{0.01}=99.995\;\Rightarrow\;\phi_n=1.561\ \text{rad}\approx\frac{\pi}{2}$$
+        <div class="trap"><b>Check your notes:</b> some solutions round this to 1.47 — recompute it: \(\arctan(99.995)=1.561\), essentially \(\pi/2\). With \(\phi_n\approx\pi/2\), the \(\sin(\omega_{dn}t+\phi_n)\) term is really a \(\cos\omega_{dn}t\).</div>
+      </div></details>
+    </li>
+
+    <li class="wstep tool">
+      <h3><span class="sx">Tool</span> — Projection + integration by parts</h3>
+      <p class="guide">The displacement IC gives \(A_n\sin\phi_n\). Project \(w(x,0)\) onto mode n; the integral needs parts.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>At \(t=0\): \(w(x,0)=\sum A_n\sin\phi_n\,\sin\sigma_n x = \tfrac{2x}{L}\). Project (using \(\int_0^L\sin^2\sigma_n x\,dx=L/2\)):</p>
+        $$A_n\sin\phi_n\cdot\frac{L}{2}=\int_0^L \frac{2x}{L}\sin\sigma_n x\,dx=\frac{2}{L}\int_0^L x\sin\sigma_n x\,dx$$
+        <p>By parts (\(u=x,\ dv=\sin\sigma_n x\,dx\)), and using \(\cos\sigma_nL=\cos\tfrac{(2n-1)\pi}{2}=0\), \(\sin\sigma_nL=(-1)^{n+1}\):</p>
+        $$\int_0^L x\sin\sigma_n x\,dx=\frac{1}{\sigma_n^2}(-1)^{n+1}$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 3</span> — Solve for \(A_n\)</h3>
+      <p class="guide">Combine, and use \(\sin\phi_n\approx1\) (since \(\phi_n\approx\pi/2\)).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$A_n\sin\phi_n\cdot\frac{L}{2}=\frac{2}{L}\cdot\frac{(-1)^{n+1}}{\sigma_n^2}\;\Rightarrow\;A_n\sin\phi_n=\frac{4(-1)^{n+1}}{L^2\sigma_n^2}$$
+        $$\sin\phi_n\approx1\;\Rightarrow\;\boxed{A_n=\frac{4(-1)^{n+1}}{L^2\sigma_n^2}}\ \text{cm}$$
+      </div></details>
+    </li>
+
+    <li class="final">
+      <h3>Final answer</h3>
+      $$\boxed{w(x,t)=\sum_{n=1}^{\infty}\frac{4(-1)^{n+1}}{L^2\sigma_n^2}\,e^{-0.01\,\omega_n t}\cos(\omega_{dn}t)\,\sin\sigma_n x}$$
+      <p class="series">with \(\sigma_n=\tfrac{(2n-1)\pi}{2L}\), \(\ \omega_n=\sigma_n\sqrt{E/\rho}\), \(\ \omega_{dn}=0.9999\,\omega_n\). (The \(\sin(\omega_{dn}t+\phi_n)\) collapsed to \(\cos\omega_{dn}t\) because \(\phi_n\approx\pi/2\).)</p>
+      <p class="note">Tie it back: in the hero figure, raise \(\zeta\) and watch the higher modes die first — that's the \(e^{-\zeta\omega_n t}\) factor, larger \(\omega_n\) decaying faster.</p>
+    </li>
+  </ol>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:16px">Damping & forcing in four lines</h2>
+  <div class="recipe">
+    <div><div class="n">1</div><h3>Decouple</h3><p>\(w = \sum X_n T_n\) turns the PDE into one SDOF equation per mode.</p></div>
+    <div><div class="n">2</div><h3>Damp</h3><p>Add \(2\zeta_n\omega_n\dot T_n\). Envelope \(e^{-\zeta\omega_n t}\), damped freq \(\omega_n\sqrt{1-\zeta^2}\).</p></div>
+    <div><div class="n">3</div><h3>Force</h3><p>Project the load onto each mode: \(f_n \propto X_n(x_0)\) for a point hit.</p></div>
+    <div><div class="n">4</div><h3>Convolve</h3><p>Duhamel's integral gives \(T_n(t)\); sum the modes for \(w(x,t)\).</p></div>
+  </div>
+  <nav class="pager" id="pager" aria-label="Lesson navigation" style="margin-top:22px"></nav>
+</div></section>
+
+<script>window.PAGE=4;</script>
+<script src="shared.js"></script>
+<script>
+{
+const V=window.VIB,$=V.$,PI=V.PI;
+const dcoef=[1,0.55,0.38,0,0.22];
+
+let strikeAt=0;
+$('strike').addEventListener('click',()=>{strikeAt=V.time();});
+function z0upd(){const z=+$('z0').value;$('z0v').textContent=z.toFixed(3);V.tex($('r1'),'\\zeta = '+z.toFixed(3),'zeta='+z.toFixed(3));V.tex($('r2'),'\\omega_{d1} = '+Math.sqrt(1-z*z).toFixed(4)+'\\,\\omega_1','wd1='+Math.sqrt(1-z*z).toFixed(4)+' w1');}
+$('z0').addEventListener('input',z0upd);V.ready(z0upd);
+V.wirePause($('pause'));
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c1'));const m=Math.max(30,W*.06),y0=H/2,amp=H*.33;const z=+$('z0').value;const t=V.time()-strikeAt;
+ V.base(x,m,W,y0);
+ V.curve(x,m,W,y0,amp,u=>{let s=0;for(let n=1;n<=5;n++){const w=n*PI,wd=w*Math.sqrt(1-z*z);s+=dcoef[n-1]*Math.exp(-z*w*t)*Math.cos(wd*t)*Math.sin(n*PI*u);}return s*0.8;},col.cobalt,3.4);
+ V.wall(x,m,y0,-1);V.wall(x,W-m,y0,1);V.label(x,'x = 0',m,y0+48);V.label(x,'x = ℓ',W-m,y0+48);});
+
+V.anim(()=>{const T=V.time(),col=V.col,{x,W,H}=V.fit($('c2'));const z=0.08,w=2.2,wd=w*Math.sqrt(1-z*z);const tt=(T)%7;const yv=Math.exp(-z*w*tt)*Math.cos(wd*tt);
+ const cx=W*.26,top=H*.16,rest=H*.52,my=rest+yv*H*.2;
+ x.save();x.strokeStyle=col.muted;x.lineWidth=2;x.beginPath();x.moveTo(cx,top);for(let i=0;i<=16;i++){const yy=top+(my-top)*i/16;x.lineTo(cx+(i%2?10:-10),yy);}x.lineTo(cx,my);x.stroke();
+ x.strokeStyle=col.line;x.beginPath();x.moveTo(cx+30,top);x.lineTo(cx+30,my-14);x.stroke();x.strokeRect(cx+22,my-14,16,14);x.restore();
+ x.fillStyle=col.cobalt;x.fillRect(cx-24,my,48,30);
+ x.strokeStyle=col.ink;x.lineWidth=3;x.beginPath();x.moveTo(cx-60,top);x.lineTo(cx+60,top);x.stroke();
+ V.label(x,'ωₙ, ζₙ',cx,top-8,col.muted);
+ const bx=W*.5,bw=W*.46-20,by=H*.5,bh=H*.32;
+ x.save();x.strokeStyle=col.line;x.setLineDash([4,4]);x.beginPath();x.moveTo(bx,by);x.lineTo(bx+bw,by);x.stroke();x.restore();
+ const env=u=>Math.exp(-z*w*(u*7));
+ x.save();x.strokeStyle=col.muted;x.lineWidth=1.5;x.setLineDash([3,4]);x.beginPath();for(let i=0;i<=200;i++){const u=i/200,Y=by-env(u)*bh;i?x.lineTo(bx+u*bw,Y):x.moveTo(bx+u*bw,Y);}x.stroke();x.beginPath();for(let i=0;i<=200;i++){const u=i/200,Y=by+env(u)*bh;i?x.lineTo(bx+u*bw,Y):x.moveTo(bx+u*bw,Y);}x.stroke();x.restore();
+ x.strokeStyle=col.cobalt;x.lineWidth=2.5;x.beginPath();for(let i=0;i<=300;i++){const u=i/300,tt2=u*7,Y=by-Math.exp(-z*w*tt2)*Math.cos(wd*tt2)*bh;i?x.lineTo(bx+u*bw,Y):x.moveTo(bx+u*bw,Y);}x.stroke();
+ V.dot(x,bx+(tt/7)*bw,by-yv*bh,4,col.red);
+ V.label(x,'Tₙ(t)',bx+bw,by-bh-4,col.cobalt,'right');});
+
+function z1upd(){const z=+$('z1').value;$('z1v').textContent=z.toFixed(2);V.tex($('z1msg'),'\\omega_d/\\omega = '+Math.sqrt(Math.max(0,1-z*z)).toFixed(3)+(z>=1?'\\ \\text{(critically/over-damped)}':''),'wd/w='+Math.sqrt(Math.max(0,1-z*z)).toFixed(3));}
+$('z1').addEventListener('input',z1upd);V.ready(z1upd);
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c3'));const z=+$('z1').value,w=6;const box={x:30,y:16,w:W-44,h:H-30},by=box.y+box.h/2;
+ x.save();x.strokeStyle=col.line;x.setLineDash([4,4]);x.beginPath();x.moveTo(box.x,by);x.lineTo(box.x+box.w,by);x.stroke();x.restore();
+ const Tmax=5,env=t=>Math.exp(-z*w*t);
+ x.save();x.strokeStyle=col.muted;x.lineWidth=1.5;x.setLineDash([3,4]);
+ x.beginPath();for(let i=0;i<=200;i++){const t=i/200*Tmax,Y=by-env(t)*box.h*.44;i?x.lineTo(box.x+i/200*box.w,Y):x.moveTo(box.x+i/200*box.w,Y);}x.stroke();
+ x.beginPath();for(let i=0;i<=200;i++){const t=i/200*Tmax,Y=by+env(t)*box.h*.44;i?x.lineTo(box.x+i/200*box.w,Y):x.moveTo(box.x+i/200*box.w,Y);}x.stroke();x.restore();
+ const wd=w*Math.sqrt(Math.max(0,1-z*z));
+ x.strokeStyle=col.cobalt;x.lineWidth=2.6;x.beginPath();for(let i=0;i<=400;i++){const t=i/400*Tmax,Y=by-env(t)*(z>=1?1:Math.cos(wd*t))*box.h*.44;i?x.lineTo(box.x+i/400*box.w,Y):x.moveTo(box.x+i/400*box.w,Y);}x.stroke();
+ V.label(x,'±e^(−ζωt)',box.x+box.w,box.y+12,col.muted,'right');});
+
+let part=[];
+$('x0').addEventListener('input',upd3);
+function upd3(){const a=+$('x0').value;$('x0v').textContent=a.toFixed(2);part=[];for(let n=1;n<=6;n++)part.push(Math.sin(n*PI*a));
+ const dead=[];for(let n=1;n<=6;n++)if(Math.abs(part[n-1])<0.03)dead.push(n);
+ $('x0msg').innerHTML=dead.length?('Not excited: <span class="m">mode '+dead.join(', ')+'</span> (x₀ sits on their node)'):'All six modes excited.';}
+upd3();
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c4'));const m=Math.max(30,W*.07),y0=H*.32,amp=H*.2,a=+$('x0').value,z=0.05;
+ const t=(V.time())%6;
+ V.base(x,m,W,y0);
+ V.curve(x,m,W,y0,amp,u=>{let s=0;for(let n=1;n<=6;n++){const w=n*PI,wd=w*Math.sqrt(1-z*z);s+=part[n-1]*Math.sin(n*PI*u)*Math.exp(-z*w*t)*Math.cos(wd*t);}return s*0.5;},col.cobalt,3);
+ V.wall(x,m,y0,-1);V.wall(x,W-m,y0,1);
+ const sx=m+a*(W-2*m);x.save();x.strokeStyle=col.red;x.lineWidth=2;x.setLineDash([3,3]);x.beginPath();x.moveTo(sx,y0-amp-6);x.lineTo(sx,y0+amp+6);x.stroke();x.restore();V.label(x,'x₀',sx,y0+amp+20,col.red);
+ const by=H*.82,bh=H*.16,bw=(W-2*m)/6;
+ x.fillStyle=col.line;x.fillRect(m,by,W-2*m,1);
+ part.forEach((v,i)=>{const h=Math.abs(v)*bh,px=m+i*bw+bw*.18;x.fillStyle=Math.abs(v)<.03?col.red:col.cobalt;x.fillRect(px,by-h,bw*.64,h);V.label(x,'n'+(i+1),px+bw*.32,by+16,col.muted);});
+ V.label(x,'modal participation |Xₙ(x₀)|',m,by-bh-6,col.muted,'left');});
+
+V.quiz('quiz',[
+ {q:'After the modal expansion \\(w=\\sum X_n T_n\\), each \\(T_n(t)\\) satisfies…',
+  opts:['the full PDE again','an independent SDOF equation \\(\\ddot T_n+2\\zeta_n\\omega_n\\dot T_n+\\omega_n^2 T_n=f_n\\)','a 4th-order ODE','nothing — they stay coupled'],correct:1,
+  why:['The expansion removes the PDE.','Right — orthogonality decouples the modes into one SDOF oscillator each.','Each modal time equation is 2nd-order in \\(t\\).','Orthogonality decouples them.']},
+ {q:'With one \\(\\zeta\\) shared by all modes, which decays fastest?',
+  opts:['the lowest (mode 1)','the highest excited mode — decay rate \\(\\zeta\\omega_n\\) grows with n','all equally','the largest-amplitude one'],correct:1,
+  why:['Mode 1 has the smallest \\(\\omega_n\\), so it rings longest.','Right — the envelope \\(e^{-\\zeta\\omega_n t}\\) decays faster for larger \\(\\omega_n\\).','\\(\\zeta\\omega_n\\) increases with n.','Decay depends on \\(\\zeta\\omega_n\\), not amplitude.']},
+ {q:'For a typical modal \\(\\zeta=0.02\\), the damped frequency \\(\\omega_{dn}\\) is…',
+  opts:['about half \\(\\omega_n\\)','essentially \\(\\omega_n\\) (≈ 0.9998 \\(\\omega_n\\))','larger than \\(\\omega_n\\)','zero'],correct:1,
+  why:['Only heavy damping lowers it that much.','Right — \\(\\sqrt{1-0.02^2}\\approx0.9998\\).','Damping never raises the frequency.','Zero only at/above critical damping.']},
+ {q:'Strike a fixed–fixed string exactly at its midpoint. Which modes get no energy?',
+  opts:['the odd modes','the even modes — the midpoint is a node of every even mode','only mode 1','all of them'],correct:1,
+  why:['Odd modes have an antinode at the center.','Right — \\(\\sin(n\\pi\\cdot\\tfrac12)=0\\) for even n.','Mode 1 rings loudest there.','The odd modes ring.']},
+ {q:'A point force at \\(x_0\\) excites mode n in proportion to…',
+  opts:['\\(\\omega_n\\)','\\(X_n(x_0)\\), the mode shape at the hit point','\\(\\zeta_n\\)','\\(1/n\\)'],correct:1,
+  why:['Frequency doesn\'t set the spatial participation.','Right — \\(f_n\\propto X_n(x_0)\\).','Damping affects decay, not initial participation.','Not a general rule.']},
+ {q:'What is the Duhamel integral used for?',
+  opts:['finding mode shapes','getting each mode\'s response \\(T_n(t)\\) to an arbitrary force','computing natural frequencies','checking orthogonality'],correct:1,
+  why:['Mode shapes come from the BCs.','Right — it convolves the modal force with the mode\'s impulse response.','Frequencies come from the characteristic equation.','Orthogonality lets you project the force first.']}
+],4);
+}
+</script>
+</body>
+</html>

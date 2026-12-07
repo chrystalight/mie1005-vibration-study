@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block 6 · FEM for beams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+
+<header class="strip"><div class="wrap">
+  <p class="eyebrow">Block 6 · Inman §8.3</p>
+  <h1>Finite elements for beams</h1>
+  <p>Beams carry slope as well as deflection, so each node has two DOFs and the shape functions are cubics. Same recipe as bars — bigger element matrices.</p>
+</div></header>
+
+<section class="band bench"><div class="wrap">
+  <div class="bench-head">
+    <p>One beam element, four DOFs: deflection and slope at each end. Set them and watch the <b>Hermite cubic</b> that honours all four. Unlike the bar's straight line, this curve matches slopes too.</p>
+    <div class="ctrls"><button id="pause">Pause</button></div>
+  </div>
+  <div class="fig hero-fig"><canvas id="c1" aria-label="A beam element shaped by four nodal degrees of freedom: deflection and slope at each end"></canvas></div>
+  <div class="row" style="margin-top:10px">
+    <label for="w1">w₁</label><input type="range" id="w1" min="-1" max="1" step="0.02" value="0.1">
+    <label for="t1">θ₁</label><input type="range" id="t1" min="-2.5" max="2.5" step="0.05" value="1.4">
+    <label for="w2">w₂</label><input type="range" id="w2" min="-1" max="1" step="0.02" value="0.4">
+    <label for="t2">θ₂</label><input type="range" id="t2" min="-2.5" max="2.5" step="0.05" value="-1.2">
+  </div>
+  <div class="readout">
+    <div><b>DOFs per node</b><span>2 — deflection w, slope θ</span></div>
+    <div><b>Shape functions</b><span>Hermite cubics</span></div>
+    <div><b>Element size</b><span>\(K, M\) are 4×4</span></div>
+    <div><b>Frequency</b><span>\(\omega_n = \beta_n^2 c\)</span></div>
+  </div>
+  <p class="note">The curve passes through both deflections AND leaves each end at the prescribed slope. That slope continuity between elements is why beam FEM needs cubics, not lines.</p>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 1</div>
+    <h2>Four cubics, one per DOF</h2>
+    <p>Each DOF gets a shape function equal to 1 for its own DOF and 0 for the other three. Two control deflection, two control slope:</p>
+    <div class="eq" style="font-size:15px">$$N_1 = 1 - 3s^2 + 2s^3,\qquad N_2 = \ell(s - 2s^2 + s^3)$$ $$N_3 = 3s^2 - 2s^3,\qquad N_4 = \ell(-s^2 + s^3)$$<small>\(s = x/\ell\). \(N_1, N_3\) carry deflections; \(N_2, N_4\) carry slopes.</small></div>
+    <p>The displacement inside the element is their weighted sum, \(u(x) = N_1 w_1 + N_2\theta_1 + N_3 w_2 + N_4\theta_2\).</p>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c2" aria-label="The four Hermite cubic shape functions"></canvas></div>
+    <p class="note">\(N_1, N_3\) (blue) go 1→0 and 0→1 flatly; \(N_2, N_4\) (red) are the slope-carriers, zero in value but unit in slope at their node.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step rev">
+  <div class="side">
+    <div class="fig"><canvas id="c3" aria-label="Beam element degrees of freedom and which to delete for each boundary condition"></canvas></div>
+    <div class="row">
+      <label for="bc">End conditions</label>
+      <select id="bc"><option value="pp">pinned–pinned</option><option value="cf">clamped–free</option><option value="cc">clamped–clamped</option></select>
+    </div>
+    <p class="val" id="bcmsg"></p>
+  </div>
+  <div>
+    <div class="fig-num">Step 2</div>
+    <h2>Element matrices, then boundary conditions</h2>
+    <p>The energy integrals give the 4×4 beam element matrices:</p>
+    <div class="eq" style="font-size:13px">$$K = \frac{EI}{\ell^3}\begin{bmatrix}12 & 6\ell & -12 & 6\ell\\ 6\ell & 4\ell^2 & -6\ell & 2\ell^2\\ -12 & -6\ell & 12 & -6\ell\\ 6\ell & 2\ell^2 & -6\ell & 4\ell^2\end{bmatrix}$$</div>
+    <div class="eq" style="font-size:13px">$$M = \frac{\rho A\ell}{420}\begin{bmatrix}156 & 22\ell & 54 & -13\ell\\ 22\ell & 4\ell^2 & 13\ell & -3\ell^2\\ 54 & 13\ell & 156 & -22\ell\\ -13\ell & -3\ell^2 & -22\ell & 4\ell^2\end{bmatrix}$$</div>
+    <p>Assemble over nodes (shared DOFs add, as for bars), then delete the fixed DOFs:</p>
+    <ul class="tight">
+      <li><b>Pinned</b> end: delete the <i>deflection</i> DOF (\(w = 0\)); keep the slope.</li>
+      <li><b>Clamped</b> end: delete <i>both</i> deflection and slope.</li>
+      <li><b>Free</b> end: delete nothing.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 3</div>
+    <h2>Convergence to the exact beam frequencies</h2>
+    <p>A pinned–pinned beam, meshed with more and more elements. Dots are the FE frequencies (solved live from \(K\phi = \omega^2 M\phi\)); dashed lines are the exact values \(\omega_n = (n\pi)^2\,c/\ell^2\).</p>
+    <p>As with bars, beam FEM converges <b>from above</b>. Cubic shape functions are richer than the bar's straight line, so beams converge a little faster per element — but high modes still demand a fine mesh.</p>
+    <div class="key"><b>Exact first value:</b> pinned–pinned \(\omega_1 = \pi^2\,c/\ell^2 \approx 9.87\,c/\ell^2\). Your FE result sits just above it and falls as you refine.</div>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c4" aria-label="Convergence of FE beam frequencies toward the exact pinned-pinned values"></canvas></div>
+    <div class="row"><label for="ne">Elements</label><input type="range" id="ne" min="1" max="10" step="1" value="3"><span class="val" id="nev">3</span></div>
+    <p class="val" id="cmsg" aria-live="polite"></p>
+    <p class="note">Consistent mass, pinned–pinned. Exact \(\omega_n = (n\pi)^2\).</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="quiz" id="quiz"><h2>Check your understanding</h2><p class="sub">Instant feedback; retry until it clicks.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap worked">
+  <h2>Worked problem — one-element simply-supported beam (Example 8.3.1)</h2>
+  <p class="sub">A clean 2×2 generalized eigenproblem that factors by hand.</p>
+  <div class="prob">
+    <div>
+      <h3>Natural frequencies of a pinned–pinned beam, one element</h3>
+      <p class="statement">Model a simply-supported beam of length \(\ell\) with a <b>single</b> beam element. After the BCs only the two end rotations remain. Find \(\omega_1\) and \(\omega_2\).</p>
+      <div class="gf"><b>Given / find</b>
+        <div>Pinned both ends: \(w_1=w_2=0\) (keep \(\theta_1,\theta_2\))</div>
+        <div>Reduced \(K=\tfrac{EI}{\ell}\!\begin{bmatrix}4&2\\2&4\end{bmatrix}\), \(\ M=\tfrac{\rho A\ell^3}{420}\!\begin{bmatrix}4&-3\\-3&4\end{bmatrix}\)</div>
+        <div>Find: \(\omega_1,\omega_2\) vs exact \((n\pi)^2\)</div>
+      </div>
+      <p class="try">Try each step yourself first, then open “Show this step”.</p>
+    </div>
+    <div class="probfig" aria-hidden="true">
+      <svg viewBox="0 0 240 110">
+        <path d="M30 70 Q 120 30 210 70" fill="none" stroke="var(--cobalt)" stroke-width="2.8"/>
+        <line x1="30" y1="70" x2="210" y2="70" stroke="var(--line)" stroke-dasharray="4 5"/>
+        <polygon points="30,70 22,86 38,86" fill="var(--ink)"/>
+        <polygon points="210,70 202,86 218,86" fill="var(--ink)"/>
+        <circle cx="30" cy="70" r="3.5" fill="var(--red)"/><circle cx="210" cy="70" r="3.5" fill="var(--red)"/>
+        <text x="16" y="100" fill="var(--muted)" font-size="11" font-family="Inter">pinned</text>
+        <text x="186" y="100" fill="var(--muted)" font-size="11" font-family="Inter">pinned</text>
+      </svg>
+    </div>
+  </div>
+
+  <ol class="wsteps">
+    <li class="wstep">
+      <h3><span class="sx">Step 1</span> — Apply the pinned BCs</h3>
+      <p class="guide">Both ends have zero deflection; delete the two \(w\) rows/columns from the 4×4 matrices, keeping the rotations.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>Deleting DOFs \(w_1\) and \(w_2\) leaves the \(2\times2\) rotation system (given):</p>
+        $$K=\frac{EI}{\ell}\begin{bmatrix}4&2\\2&4\end{bmatrix},\qquad M=\frac{\rho A\ell^3}{420}\begin{bmatrix}4&-3\\-3&4\end{bmatrix}$$
+      </div></details>
+    </li>
+
+    <li class="wstep tool">
+      <h3><span class="sx">Tool</span> — The generalized eigenproblem \(\det(K-\omega^2 M)=0\)</h3>
+      <p class="guide">Pull the dimensional constants out so the inside is a clean number problem.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>Write \(\omega^2 = \dfrac{EI/\ell}{\rho A\ell^3/420}\,\lambda = \dfrac{420\,EI}{\rho A\ell^4}\,\lambda\). Then \(\lambda\) solves the dimensionless problem</p>
+        $$\det\!\left(\begin{bmatrix}4&2\\2&4\end{bmatrix}-\lambda\begin{bmatrix}4&-3\\-3&4\end{bmatrix}\right)=0$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 1b</span> — Expand the determinant</h3>
+      <p class="guide">The matrix is symmetric with equal diagonals — a difference of squares appears.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\det\begin{bmatrix}4-4\lambda & 2+3\lambda\\ 2+3\lambda & 4-4\lambda\end{bmatrix}=(4-4\lambda)^2-(2+3\lambda)^2=0$$
+        <p>Factor \(a^2-b^2=(a-b)(a+b)\):</p>
+        $$\big[(4-4\lambda)-(2+3\lambda)\big]\big[(4-4\lambda)+(2+3\lambda)\big]=(2-7\lambda)(6-\lambda)=0$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 2</span> — Read off the two roots</h3>
+      <p class="guide">Each factor gives one \(\lambda\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\lambda_1=\frac{2}{7},\qquad \lambda_2=6$$
+        <p>The smaller \(\lambda\) is the fundamental.</p>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 3</span> — Convert to frequencies</h3>
+      <p class="guide">Multiply each \(\lambda\) by \(420\,EI/\rho A\ell^4\) and take the square root.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\omega_1^2=420\cdot\tfrac{2}{7}\cdot\frac{EI}{\rho A\ell^4}=120\,\frac{EI}{\rho A\ell^4}\;\Rightarrow\;\omega_1=\sqrt{120}\,\sqrt{\tfrac{EI}{\rho A\ell^4}}=10.954\sqrt{\tfrac{EI}{\rho A\ell^4}}$$
+        $$\omega_2^2=420\cdot6\cdot\frac{EI}{\rho A\ell^4}=2520\,\frac{EI}{\rho A\ell^4}\;\Rightarrow\;\omega_2=50.20\sqrt{\tfrac{EI}{\rho A\ell^4}}$$
+        <p class="chk">Check vs exact: \(\omega_1\) exact \(=\pi^2=9.87\); one element gives 10.95, about +11% — stiff, as expected.</p>
+      </div></details>
+    </li>
+
+    <li class="final">
+      <h3>Final answer</h3>
+      $$\boxed{\omega_1=\sqrt{120}\,\sqrt{\frac{EI}{\rho A\ell^4}}=10.95\sqrt{\frac{EI}{\rho A\ell^4}},\qquad \omega_2=50.20\sqrt{\frac{EI}{\rho A\ell^4}}}$$
+      <p class="series">Exact values: \(\omega_1=\pi^2=9.87\), \(\omega_2=(2\pi)^2=39.48\) (same units). One element over-predicts both; refine the mesh to close the gap.</p>
+      <p class="note">Tie it back: set the convergence chart to 1 element — \(\omega_1\) reads ≈ 10.95. Add elements and it falls toward 9.87.</p>
+    </li>
+  </ol>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:16px">Bars vs beams</h2>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Bar element</th><th>Beam element</th></tr></thead>
+    <tbody>
+      <tr><td>DOFs / node</td><td>1 (axial u)</td><td>2 (w and θ)</td></tr>
+      <tr><td>Shape functions</td><td>linear</td><td>Hermite cubic</td></tr>
+      <tr><td>Element K, M</td><td>\(2\times2\)</td><td>\(4\times4\)</td></tr>
+      <tr><td>Pinned BC</td><td>—</td><td>delete w only</td></tr>
+      <tr><td>Clamped BC</td><td>delete u</td><td>delete w and θ</td></tr>
+    </tbody>
+  </table></div>
+  <nav class="pager" id="pager" aria-label="Lesson navigation" style="margin-top:22px"></nav>
+</div></section>
+
+<script>window.PAGE=6;</script>
+<script src="shared.js"></script>
+<script>
+{
+const V=window.VIB,$=V.$,PI=V.PI;
+function herm(s){return [1-3*s*s+2*s*s*s, (s-2*s*s+s*s*s), 3*s*s-2*s*s*s, (-s*s+s*s*s)];}
+function field(s,w1,t1,w2,t2){const N=herm(s);return N[0]*w1+N[1]*t1+N[2]*w2+N[3]*t2;}
+function beamKM(ne,bc){const le=1/ne,nd=2*(ne+1),l=le,l2=l*l,l3=l2*l;
+ let K=[],M=[];for(let i=0;i<nd;i++){K.push(new Array(nd).fill(0));M.push(new Array(nd).fill(0));}
+ const ke=[[12,6*l,-12,6*l],[6*l,4*l2,-6*l,2*l2],[-12,-6*l,12,-6*l],[6*l,2*l2,-6*l,4*l2]].map(r=>r.map(v=>v/l3));
+ const me=[[156,22*l,54,-13*l],[22*l,4*l2,13*l,-3*l2],[54,13*l,156,-22*l],[-13*l,-3*l2,-22*l,4*l2]].map(r=>r.map(v=>v*l/420));
+ for(let e=0;e<ne;e++){const d=[2*e,2*e+1,2*e+2,2*e+3];for(let i=0;i<4;i++)for(let j=0;j<4;j++){K[d[i]][d[j]]+=ke[i][j];M[d[i]][d[j]]+=me[i][j];}}
+ let drop=[];if(bc==='pp')drop=[0,2*ne];else if(bc==='cc')drop=[0,1,2*ne,2*ne+1];else if(bc==='cf')drop=[0,1];
+ return {K:V.reduce(K,drop),M:V.reduce(M,drop)};}
+const beamFreqs=(ne,bc)=>{const g=beamKM(ne,bc);return V.geneig(g.K,g.M).omega;};
+
+V.wirePause($('pause'));
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c1'));const m=Math.max(44,W*.1),y0=H*.5,amp=H*.3,L=W-2*m;
+ const w1=+$('w1').value,t1=+$('t1').value,w2=+$('w2').value,t2=+$('t2').value;
+ V.base(x,m,W,y0);
+ x.strokeStyle=col.cobalt;x.lineWidth=3.4;x.lineJoin='round';x.beginPath();
+ for(let i=0;i<=120;i++){const s=i/120,Y=y0-amp*field(s,w1,t1,w2,t2);i?x.lineTo(m+s*L,Y):x.moveTo(m+s*L,Y);}x.stroke();
+ const tang=(px,wv,tv)=>{const yv=y0-amp*wv,dx=28,dy=-amp*tv*(dx/L);x.save();x.strokeStyle=col.red;x.lineWidth=2;x.setLineDash([2,3]);x.beginPath();x.moveTo(px-dx,yv-dy);x.lineTo(px+dx,yv+dy);x.stroke();x.restore();V.dot(x,px,yv,7,col.red);};
+ tang(m,w1,t1);tang(W-m,w2,t2);
+ V.label(x,'node 1 (w₁, θ₁)',m,y0+amp+26,col.muted);V.label(x,'node 2 (w₂, θ₂)',W-m,y0+amp+26,col.muted);
+ V.label(x,'cubic honours both deflections and both slopes',m+L/2,y0-amp-8,col.cobalt);});
+
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c2'));const box={x:36,y:16,w:W-52,h:H-42},mp=V.mapper(box,{xmin:0,xmax:1,ymin:-0.35,ymax:1.15});
+ V.axes(x,mp,{xlabel:'s = x/ℓ'});
+ V.plotfn(x,mp,s=>herm(s)[0],col.cobalt,2.4);V.plotfn(x,mp,s=>herm(s)[2],col.cobalt,2.4,[5,4]);
+ V.plotfn(x,mp,s=>herm(s)[1],col.red,2.4);V.plotfn(x,mp,s=>herm(s)[3],col.red,2.4,[5,4]);
+ V.label(x,'N₁,N₃ (deflection)',box.x+6,box.y+14,col.cobalt);V.label(x,'N₂,N₄ (slope)',box.x+box.w-8,box.y+14,col.red,'right');});
+
+$('bc').addEventListener('change',bcupd);
+function bcupd(){const v=$('bc').value;const map={pp:'Pinned–pinned: delete the two end <b>deflection</b> DOFs. Keep all slopes and interior DOFs.',cf:'Clamped–free: delete the left node\'s <b>w and θ</b>. The free right end keeps both DOFs.',cc:'Clamped–clamped: delete <b>w and θ at both ends</b> — four DOFs removed.'};$('bcmsg').innerHTML=map[v];}
+bcupd();
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c3'));const m=Math.max(40,W*.1),y0=H*.44,L=W-2*m;const v=$('bc').value;
+ x.save();x.strokeStyle=col.line;x.lineWidth=3;x.beginPath();x.moveTo(m,y0);x.lineTo(W-m,y0);x.stroke();x.restore();
+ const node=(px,label,delW,delT)=>{V.arrow(x,px,y0,px,y0-34,delW?col.muted:col.cobalt,2.4);
+   x.save();x.strokeStyle=delT?col.muted:col.red;x.lineWidth=2.2;x.beginPath();x.arc(px,y0,20,-0.6,0.9);x.stroke();x.restore();V.dot(x,px,y0,6,col.ink);
+   if(delW||delT){x.save();x.strokeStyle=col.red;x.lineWidth=2;x.beginPath();x.moveTo(px-12,y0-12);x.lineTo(px+12,y0+12);x.moveTo(px+12,y0-12);x.lineTo(px-12,y0+12);x.stroke();x.restore();}
+   V.label(x,label,px,y0+40,col.muted);};
+ const left=v==='pp'?[1,0]:[1,1];
+ const right=v==='pp'?[1,0]:v==='cf'?[0,0]:[1,1];
+ node(m,'left',left[0],left[1]);node(W-m,'right',right[0],right[1]);
+ V.label(x,'↑ = deflection w   ↺ = slope θ   ✕ = deleted',W/2,H-14,col.muted);});
+
+let conv={w1:[],w2:[],w3:[]},nes=[];
+(function(){for(let ne=1;ne<=10;ne++){const om=beamFreqs(ne,'pp');nes.push(ne);conv.w1.push(om[0]);conv.w2.push(om[1]||NaN);conv.w3.push(om[2]||NaN);}})();
+const exact=[PI*PI,(2*PI)**2,(3*PI)**2];
+function cmsg(){const ne=+$('ne').value;$('nev').textContent=String(ne);const om=beamFreqs(ne,'pp');
+ V.tex($('cmsg'),ne+'\\text{ elements: }\\omega_1\\approx'+om[0].toFixed(3)+'\\ (\\text{exact }'+exact[0].toFixed(3)+',\\ +'+((om[0]/exact[0]-1)*100).toFixed(2)+'\\%)','w1='+om[0].toFixed(3));}
+$('ne').addEventListener('input',cmsg);V.ready(cmsg);
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c4'));const box={x:52,y:14,w:W-66,h:H-44},mp=V.mapper(box,{xmin:1,xmax:10,ymin:0,ymax:110});
+ V.axes(x,mp,{xlabel:'number of elements'});
+ [[exact[0],col.cobalt],[exact[1],col.ink],[exact[2],col.red]].forEach(([e,c])=>{if(e>110)return;x.save();x.strokeStyle=c;x.lineWidth=1.5;x.setLineDash([5,5]);x.globalAlpha=.6;x.beginPath();x.moveTo(mp.sx(1),mp.sy(e));x.lineTo(mp.sx(10),mp.sy(e));x.stroke();x.restore();});
+ const series=(arr,c)=>{x.save();x.strokeStyle=c;x.lineWidth=2;x.beginPath();arr.forEach((v,i)=>{if(!isFinite(v)||v>110)return;const px=mp.sx(nes[i]),py=mp.sy(v);i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();x.restore();arr.forEach((v,i)=>{if(isFinite(v)&&v<=110)V.dot(x,mp.sx(nes[i]),mp.sy(v),3.5,c);});};
+ series(conv.w1,col.cobalt);series(conv.w2,col.ink);series(conv.w3,col.red);
+ const ne=+$('ne').value;x.save();x.strokeStyle=col.green;x.setLineDash([3,3]);x.beginPath();x.moveTo(mp.sx(ne),box.y);x.lineTo(mp.sx(ne),box.y+box.h);x.stroke();x.restore();
+ V.label(x,'ω₁=π²',mp.sx(10)-6,mp.sy(exact[0])-8,col.cobalt,'right');V.label(x,'ω₂',mp.sx(10)-6,mp.sy(exact[1])-8,col.ink,'right');V.label(x,'ω₃',mp.sx(10)-6,mp.sy(Math.min(exact[2],108))-8,col.red,'right');});
+
+V.quiz('quiz',[
+ {q:'Why does a beam element need two DOFs per node?',
+  opts:['to model damping','bending continuity requires matching both deflection AND slope between elements','beams are heavier','to make matrices square'],correct:1,
+  why:['Not about damping.','Right — bending needs C¹ continuity, so each node carries \\(w\\) and \\(\\theta\\).','Mass is in the mass matrix.','Squareness follows automatically.']},
+ {q:'The beam shape functions are Hermite cubics. What makes them "Hermite"?',
+  opts:['they\'re quadratic','each matches a unit value or unit slope at one node, zero of everything else at the others','they\'re the exact modes','they\'re piecewise linear'],correct:1,
+  why:['They\'re cubic.','Right — Hermite interpolation controls both values and derivatives at the nodes.','They approximate.','Linear is the bar.']},
+ {q:'How do you impose a PINNED beam end in FE?',
+  opts:['delete both w and θ','delete the deflection DOF (\\(w=0\\)) but keep the slope','delete the slope only','delete nothing'],correct:1,
+  why:['That\'s clamped.','Right — pinned means zero deflection, free rotation.','A pinned end can rotate.','That\'s free.']},
+ {q:'A clamped beam end removes how many DOFs?',
+  opts:['one (w)','two (w and θ)','three','none'],correct:1,
+  why:['That\'s pinned.','Right — clamped fixes both deflection and slope.','A node has only two DOFs.','Free removes none.']},
+ {q:'Compared with bars, beam FEM converges…',
+  opts:['from below','from above, like bars (and usually a bit faster per element)','exactly on the first element','it diverges'],correct:1,
+  why:['FE is stiffer, so above.','Right — still from above; the richer cubic basis usually converges faster.','One element is approximate (10.95 vs 9.87).','It converges, not diverges.']},
+ {q:'A one-element pinned–pinned beam gives \\(\\omega_1\\approx10.95\\) vs exact \\(9.87\\). Why the gap?',
+  opts:['the solver is wrong','one cubic element is too stiff to capture the half-sine mode — refine the mesh','the beam is damped','units are inconsistent'],correct:1,
+  why:['It matches the textbook to 4 digits.','Right — a single cubic over-predicts; more elements close it.','No damping.','Consistent units; discretization error.']}
+],6);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block 7 · Membranes & Timoshenko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+
+<header class="strip"><div class="wrap">
+  <p class="eyebrow">Block 7 · Inman §6.6 + Timoshenko (skim)</p>
+  <h1>Membranes & thick beams</h1>
+  <p>Two short topics for the final: 2-D membranes (rectangular and circular), and when the simple beam theory needs the Timoshenko correction.</p>
+</div></header>
+
+<section class="band bench"><div class="wrap">
+  <div class="bench-head">
+    <p>A rectangular membrane is a 2-D string. Separate x, y and t and the modes are \(\sin(n\pi x)\sin(m\pi y)\). Pick the two mode numbers.</p>
+    <div class="ctrls">
+      <label for="nn" style="font-weight:600;font-size:15px">n</label><input type="range" id="nn" min="1" max="4" step="1" value="2"><span class="val" id="nnv">2</span>
+      <label for="mm" style="font-weight:600;font-size:15px">m</label><input type="range" id="mm" min="1" max="4" step="1" value="1"><span class="val" id="mmv">1</span>
+      <button id="pause">Pause</button>
+    </div>
+  </div>
+  <div class="fig hero-fig"><canvas id="c1" aria-label="Animated rectangular membrane mode, shown as a colour map of up and down motion"></canvas></div>
+  <div class="readout">
+    <div><b>Mode</b><span id="r0"></span></div>
+    <div><b>Natural frequency</b><span id="r1"></span></div>
+    <div><b>Value</b><span id="r2">—</span></div>
+    <div><b>Nodal lines</b><span id="r3">—</span></div>
+  </div>
+  <p class="note">Blue is up, red is down. White lines are nodes (never move). A mode has \(n-1\) vertical and \(m-1\) horizontal interior nodal lines — the 2-D version of a string's nodes.</p>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Topic 1</div>
+    <h2>Rectangular membrane: separate twice</h2>
+    <p>The membrane obeys the 2-D wave equation \(\nabla^2 w = \tfrac{1}{c^2}\ddot w\). Assume \(w = X(x)Y(y)T(t)\) and it splits into two 1-D string problems plus time:</p>
+    <div class="eq">$$\frac{X''}{X}=-\alpha^2,\quad \frac{Y''}{Y}=-\gamma^2,\quad \omega^2=(\alpha^2+\gamma^2)c^2$$</div>
+    <p>On a unit square fixed all round, \(\alpha_n=n\pi\) and \(\gamma_m=m\pi\), so:</p>
+    <div class="eq">$$\omega_{nm} = \pi\sqrt{n^2 + m^2}\;c$$<small>each mode is labelled by TWO integers now, not one</small></div>
+    <p>Frequencies can coincide — \((1,2)\) and \((2,1)\) both give \(\sqrt5\) on a square. That degeneracy is special to symmetric domains.</p>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c2" aria-label="Grid of the lowest rectangular membrane modes"></canvas></div>
+    <p class="note">The lowest modes \((n,m)\). Read off nodal lines to identify a mode quickly.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step rev">
+  <div class="side">
+    <div class="fig"><canvas id="c3" aria-label="Circular membrane mode shown on a disk, built from a Bessel function"></canvas></div>
+    <div class="row">
+      <label for="cn">n (diameters)</label><input type="range" id="cn" min="0" max="2" step="1" value="0"><span class="val" id="cnv">0</span>
+      <label for="cm">m (circles)</label><input type="range" id="cm" min="1" max="3" step="1" value="1"><span class="val" id="cmv">1</span>
+    </div>
+    <p class="val" id="cmsg"></p>
+  </div>
+  <div>
+    <div class="fig-num">Topic 2</div>
+    <h2>Circular membrane: enter Bessel</h2>
+    <p>Switch to polar coordinates and the radial equation isn't sines and cosines any more — it's <b>Bessel's equation</b>. The radial shape is a Bessel function \(J_n(\beta r)\), and "fixed at the rim" means:</p>
+    <div class="eq">$$J_n(\beta R) = 0 \;\Rightarrow\; \beta R = \alpha_{nm}$$<small>\(\alpha_{nm}\) = the m-th zero of the Bessel function \(J_n\)</small></div>
+    <p>So the frequencies come from a table of Bessel zeros instead of multiples of \(\pi\):</p>
+    <div class="eq">$$\omega_{nm} = \frac{\alpha_{nm}}{R}\sqrt{\frac{\tau}{\rho}}$$</div>
+    <div class="scroll"><table style="margin-top:6px">
+      <thead><tr><th>\(\alpha_{nm}\)</th><th>m = 1</th><th>m = 2</th><th>m = 3</th></tr></thead>
+      <tbody>
+        <tr><td>\(J_0\)</td><td>2.405</td><td>5.520</td><td>8.654</td></tr>
+        <tr><td>\(J_1\)</td><td>3.832</td><td>7.016</td><td>10.173</td></tr>
+        <tr><td>\(J_2\)</td><td>5.136</td><td>8.417</td><td>11.620</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">\(n\) = nodal diameters, \(m\) = nodal circles (counting the rim). The fundamental is \((0,1)\) at \(\alpha = 2.405\) — a drum's lowest tone.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Topic 3</div>
+    <h2>Timoshenko: when the simple beam fails</h2>
+    <p>Euler–Bernoulli ignores two effects: the rotary inertia of each cross-section and shear deformation. Adding them lowers the predicted frequencies. For a pinned–pinned beam:</p>
+    <div class="eq" style="font-size:15px">$$\text{EB: } \omega_n^2 = \frac{\alpha^2 n^2\pi^4}{\ell^4}$$ $$+\text{ rotary inertia: divide by } \Big[1 + \tfrac{n^2\pi^2 r^2}{\ell^2}\Big]$$ $$+\text{ shear: divide by } \Big[1 + \tfrac{n^2\pi^2 r^2}{\ell^2}\tfrac{E}{\kappa G}\Big]$$<small>\(\alpha^2 = EI/\rho A,\ r^2 = I/A\). Note \(\pi^4\), not \(\pi^2\) — a slide typo to watch.</small></div>
+    <p>They agree for <b>slender beams and low modes</b> (\(r/\ell\) small) and diverge for <b>stubby beams and high modes</b>. Drag the slenderness \(\ell/r\) and watch the gap open.</p>
+    <div class="key"><b>Rule of thumb:</b> use Euler–Bernoulli when \(\ell/r\) is large (say &gt; 20) and you only need the first few modes. Reach for Timoshenko for short, deep beams or high modes.</div>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c4" aria-label="Three beam-frequency models versus slenderness; they diverge for stubby beams"></canvas></div>
+    <div class="row">
+      <label for="sl">slenderness ℓ/r</label><input type="range" id="sl" min="3" max="60" step="0.5" value="30"><span class="val" id="slv">30</span>
+      <label for="tn">mode n</label><input type="range" id="tn" min="1" max="4" step="1" value="1"><span class="val" id="tnv">1</span>
+    </div>
+    <p class="val" id="tmsg" aria-live="polite"></p>
+    <p class="note">\(\omega\) relative to Euler–Bernoulli. Cobalt = EB (=1), dark = + rotary inertia, red = + rotary + shear. \(E/\kappa G \approx 3\) assumed.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="quiz" id="quiz"><h2>Check your understanding</h2><p class="sub">Instant feedback; retry until it clicks.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap worked">
+  <h2>Worked problem — membrane with one free edge (Problem 6.50)</h2>
+  <p class="sub">Same separation as the clamped square, but one edge is free — it changes the x-shape from a sine to a half-integer mode.</p>
+  <div class="prob">
+    <div>
+      <h3>Natural frequencies of a square membrane, edge \(x=1\) free</h3>
+      <p class="statement">A unit-square membrane is clamped on three edges, but the edge at \(x=1\) is <b>free</b>. Find the natural frequencies. Take \(c=1\).</p>
+      <div class="gf"><b>Given / find</b>
+        <div>Clamped: \(x=0\), \(y=0\), \(y=1\)</div>
+        <div>Free: \(\partial w/\partial x = 0\) at \(x=1\)</div>
+        <div>Find: \(\omega_{nm}\)</div>
+      </div>
+      <p class="try">Try each step yourself first, then open “Show this step”.</p>
+    </div>
+    <div class="probfig" aria-hidden="true">
+      <svg viewBox="0 0 160 160">
+        <rect x="35" y="25" width="100" height="100" fill="var(--zone)" stroke="var(--line)"/>
+        <line x1="35" y1="25" x2="35" y2="125" stroke="var(--ink)" stroke-width="3"/>
+        <line x1="35" y1="125" x2="135" y2="125" stroke="var(--ink)" stroke-width="3"/>
+        <line x1="35" y1="25" x2="135" y2="25" stroke="var(--ink)" stroke-width="3"/>
+        <line x1="135" y1="25" x2="135" y2="125" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="5 4"/>
+        <text x="138" y="78" fill="var(--red)" font-size="11" font-family="Inter">free</text>
+        <text x="30" y="142" fill="var(--muted)" font-size="10" font-family="Inter">x=0</text>
+        <text x="120" y="142" fill="var(--muted)" font-size="10" font-family="Inter">x=1</text>
+      </svg>
+    </div>
+  </div>
+
+  <ol class="wsteps">
+    <li class="wstep">
+      <h3><span class="sx">Step 1</span> — Separate variables</h3>
+      <p class="guide">Write \(w=X(x)Y(y)T(t)\); each spatial factor is a 1-D string problem.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$X''+\alpha^2 X=0,\quad Y''+\gamma^2 Y=0,\quad \omega^2=\alpha^2+\gamma^2$$
+        $$X=A\sin\alpha x+B\cos\alpha x,\qquad Y=C\sin\gamma y+D\cos\gamma y$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 2</span> — Clamped edges at \(x=0,\ y=0,\ y=1\)</h3>
+      <p class="guide">Zero displacement kills the cosine terms and quantises \(\gamma\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>\(X(0)=0\Rightarrow B=0\). \(\ Y(0)=0\Rightarrow D=0\). \(\ Y(1)=0\Rightarrow \sin\gamma=0\):</p>
+        $$\gamma_n=n\pi,\quad n=1,2,3,\dots$$
+      </div></details>
+    </li>
+
+    <li class="wstep tool">
+      <h3><span class="sx">Tool</span> — The free-edge condition</h3>
+      <p class="guide">A free edge carries no transverse force: the normal slope vanishes, \(\partial w/\partial x=0\) at \(x=1\). That means \(X'(1)=0\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>With \(X=A\sin\alpha x\), \(X'=A\alpha\cos\alpha x\). At \(x=1\):</p>
+        $$X'(1)=A\alpha\cos\alpha=0\;\Rightarrow\;\cos\alpha=0$$
+        <div class="trap"><b>Contrast:</b> a <i>clamped</i> edge gives \(\sin\alpha=0\Rightarrow\alpha=m\pi\). A <i>free</i> edge gives \(\cos\alpha=0\) — the half-integer list.</div>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 3</span> — Quantise \(\alpha\)</h3>
+      <p class="guide">Solve \(\cos\alpha=0\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\alpha_m=\frac{(2m-1)\pi}{2},\quad m=1,2,3,\dots$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 4</span> — Combine into the frequency</h3>
+      <p class="guide">Use \(\omega=\sqrt{\alpha^2+\gamma^2}\) (with \(c=1\)).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\omega=\sqrt{\alpha_m^2+\gamma_n^2}=\sqrt{\Big(\tfrac{(2m-1)\pi}{2}\Big)^2+(n\pi)^2}$$
+        <p>Factor \(\pi/2\) out of the square root:</p>
+        $$\omega=\frac{\pi}{2}\sqrt{(2m-1)^2+4n^2}$$
+      </div></details>
+    </li>
+
+    <li class="final">
+      <h3>Final answer</h3>
+      $$\boxed{\omega_{mn}=\frac{\pi}{2}\sqrt{(2m-1)^2+4n^2}},\qquad m,n=1,2,3,\dots$$
+      <p class="series">Fundamental \((m,n)=(1,1)\): \(\omega=\tfrac{\pi}{2}\sqrt{1+4}=\tfrac{\pi}{2}\sqrt5\approx3.51\). Compare the all-clamped square, \(\omega_{11}=\pi\sqrt2\approx4.44\): freeing an edge lowers the tone.</p>
+      <p class="note">Tie it back: the hero figure shows the all-clamped square (\(\sin n\pi x\)). Freeing the \(x=1\) edge swaps that sine for a shape peaking at the edge (\(\cos\alpha=0\)), which is why the \(x\)-numbers become half-integers.</p>
+    </li>
+  </ol>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:16px">Skim summary</h2>
+  <div class="recipe">
+    <div><div class="n">▦</div><h3>Rectangular membrane</h3><p>Two integers; \(\omega_{nm}=\pi\sqrt{n^2+m^2}\,c\) on a unit square. Nodal lines, possible degeneracy.</p></div>
+    <div><div class="n">◉</div><h3>Circular membrane</h3><p>Bessel functions; frequencies from zeros \(\alpha_{nm}\). n diameters, m circles; fundamental 2.405.</p></div>
+    <div><div class="n">▬</div><h3>Timoshenko</h3><p>Adds rotary inertia + shear; lowers \(\omega\). Matters for stubby beams / high modes. EB limit uses \(\pi^4\).</p></div>
+  </div>
+  <nav class="pager" id="pager" aria-label="Lesson navigation" style="margin-top:22px"></nav>
+</div></section>
+
+<script>window.PAGE=7;</script>
+<script src="shared.js"></script>
+<script>
+{
+const V=window.VIB,$=V.$,PI=V.PI;
+function besselJ(n,x){let sum=0,term=Math.pow(x/2,n);for(let k=1;k<=n;k++)term/=k;for(let k=0;k<45;k++){sum+=term;term*=-(x*x/4)/((k+1)*(k+1+n));}return sum;}
+const zeros={0:[2.4048,5.5201,8.6537],1:[3.8317,7.0156,10.1735],2:[5.1356,8.4172,11.6198]};
+function cell(x,px,py,s,v){const a=Math.min(1,Math.abs(v));x.fillStyle=(v>=0?V.col.cobalt:V.col.red);x.globalAlpha=a*0.9;x.fillRect(px,py,s+1,s+1);x.globalAlpha=1;}
+
+function rectUpd(){const n=+$('nn').value,m=+$('mm').value;$('nnv').textContent=n;$('mmv').textContent=m;
+ V.tex($('r0'),'(n,m) = ('+n+','+m+')','(n,m)=('+n+','+m+')');
+ V.tex($('r1'),'\\omega = \\pi\\sqrt{n^2+m^2}\\,c','w=pi sqrt(n^2+m^2) c');
+ V.tex($('r2'),'\\pi\\sqrt{'+(n*n+m*m)+'}\\,c = '+(PI*Math.sqrt(n*n+m*m)).toFixed(3)+'\\,c','pi sqrt('+(n*n+m*m)+') c');
+ $('r3').textContent=(n-1)+' vertical, '+(m-1)+' horizontal';}
+['nn','mm'].forEach(id=>$(id).addEventListener('input',rectUpd));V.ready(rectUpd);
+V.wirePause($('pause'));
+V.anim(()=>{const T=V.time(),col=V.col,{x,W,H}=V.fit($('c1'));const n=+$('nn').value,m=+$('mm').value;
+ const sz=Math.min(W,H)-30,gx=(W-sz)/2,gy=(H-sz)/2,G=Math.min(44,Math.floor(sz/10)),cs=sz/G;const ct=Math.cos(PI*Math.sqrt(n*n+m*m)*T*.4);
+ x.save();x.fillStyle=col.zone;x.fillRect(gx,gy,sz,sz);
+ for(let i=0;i<G;i++)for(let j=0;j<G;j++){const u=(i+.5)/G,v=(j+.5)/G,val=Math.sin(n*PI*u)*Math.sin(m*PI*v)*ct;cell(x,gx+i*cs,gy+j*cs,cs,val);}
+ x.restore();x.save();x.strokeStyle=col.line;x.lineWidth=1;x.strokeRect(gx,gy,sz,sz);x.restore();
+ V.label(x,'fixed all round',gx+sz/2,gy+sz+18,col.muted);});
+
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c2'));const modes=[[1,1],[2,1],[1,2],[2,2]];const pad=10,cw=(W-pad*3)/2,chh=(H-pad*3)/2,cs=Math.min(cw,chh);
+ modes.forEach((md,k)=>{const cx=pad+(k%2)*(cw+pad),cy=pad+Math.floor(k/2)*(chh+pad),G=20,g=cs/G,ox=cx+(cw-cs)/2,oy=cy+(chh-cs)/2;
+   x.save();x.fillStyle=col.zone;x.fillRect(ox,oy,cs,cs);
+   for(let i=0;i<G;i++)for(let j=0;j<G;j++){const u=(i+.5)/G,v=(j+.5)/G;cell(x,ox+i*g,oy+j*g,g,Math.sin(md[0]*PI*u)*Math.sin(md[1]*PI*v));}
+   x.restore();x.strokeStyle=col.line;x.strokeRect(ox,oy,cs,cs);V.label(x,'('+md[0]+','+md[1]+')',ox+cs/2,oy+cs+12,col.muted);});});
+
+function circUpd(){const n=+$('cn').value,m=+$('cm').value;$('cnv').textContent=n;$('cmv').textContent=m;const a=zeros[n][m-1];
+ V.tex($('cmsg'),'\\alpha = '+a.toFixed(3)+'\\;\\Rightarrow\\;\\omega=\\tfrac{\\alpha}{R}\\sqrt{\\tau/\\rho};\\ \\ '+n+'\\text{ diam., }'+(m-1)+'\\text{ interior circle(s)}','alpha='+a.toFixed(3));}
+['cn','cm'].forEach(id=>$(id).addEventListener('input',circUpd));V.ready(circUpd);
+V.anim(()=>{const T=V.time(),col=V.col,{x,W,H}=V.fit($('c3'));const n=+$('cn').value,m=+$('cm').value,a=zeros[n][m-1];
+ const R=Math.min(W,H)/2-16,cx=W/2,cy=H/2,ct=Math.cos(a*T*.3),step=Math.max(3,Math.floor(R/40));
+ for(let px=-R;px<=R;px+=step)for(let py=-R;py<=R;py+=step){const r=Math.hypot(px,py);if(r>R)continue;const th=Math.atan2(py,px);const val=besselJ(n,a*r/R)*Math.cos(n*th)*ct;cell(x,cx+px,cy+py,step,val);}
+ x.save();x.strokeStyle=col.line;x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,R,0,2*PI);x.stroke();x.restore();
+ V.label(x,'drum fixed at the rim',cx,cy+R+16,col.muted);});
+
+const EkG=3;
+function tfac(s,n){const q=n*n*PI*PI/(s*s);return {eb:1,rot:1/Math.sqrt(1+q),sh:1/Math.sqrt(1+q*EkG)};}
+function tUpd(){const s=+$('sl').value,n=+$('tn').value;$('slv').textContent=s.toFixed(0);$('tnv').textContent=n;const f=tfac(s,n);
+ V.tex($('tmsg'),'\\omega/\\omega_{EB}:\\ \\text{rotary }'+f.rot.toFixed(3)+',\\ \\text{full Timoshenko }'+f.sh.toFixed(3),'rotary '+f.rot.toFixed(3)+', full '+f.sh.toFixed(3));}
+['sl','tn'].forEach(id=>$(id).addEventListener('input',tUpd));V.ready(tUpd);
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c4'));const n=+$('tn').value;const box={x:44,y:14,w:W-58,h:H-44},mp=V.mapper(box,{xmin:3,xmax:60,ymin:0.4,ymax:1.05});
+ V.axes(x,mp,{xlabel:'slenderness ℓ/r'});
+ x.save();x.strokeStyle=col.cobalt;x.lineWidth=1.8;x.setLineDash([5,5]);x.beginPath();x.moveTo(mp.sx(3),mp.sy(1));x.lineTo(mp.sx(60),mp.sy(1));x.stroke();x.restore();
+ V.plotfn(x,mp,s=>tfac(s,n).rot,col.ink,2.4);V.plotfn(x,mp,s=>tfac(s,n).sh,col.red,2.4);
+ const s=+$('sl').value,f=tfac(s,n);x.save();x.strokeStyle=col.green;x.setLineDash([3,3]);x.beginPath();x.moveTo(mp.sx(s),box.y);x.lineTo(mp.sx(s),box.y+box.h);x.stroke();x.restore();
+ V.mark(x,mp,s,f.rot,col.ink);V.mark(x,mp,s,f.sh,col.red);
+ V.label(x,'EB',mp.sx(58),mp.sy(1)-8,col.cobalt,'right');V.label(x,'+rotary',mp.sx(58),mp.sy(tfac(58,n).rot)-8,col.ink,'right');V.label(x,'+shear',mp.sx(58),mp.sy(tfac(58,n).sh)+14,col.red,'right');});
+
+V.quiz('quiz',[
+ {q:'A rectangular membrane mode needs how many integers to label it?',
+  opts:['one, like a string','two — one per direction, \\((n,m)\\)','three','none; it\'s continuous'],correct:1,
+  why:['A string needs one; a 2-D membrane separates twice.','Right — \\(\\omega_{nm}=\\pi\\sqrt{n^2+m^2}\\,c\\) on a unit square.','Two space integers suffice.','Modes are discrete.']},
+ {q:'On a unit square, which two modes are degenerate?',
+  opts:['\\((1,1)\\) and \\((2,2)\\)','\\((1,2)\\) and \\((2,1)\\), both \\(\\sqrt5\\)','\\((1,1)\\) and \\((1,2)\\)','none can match'],correct:1,
+  why:['\\(\\sqrt2\\) vs \\(\\sqrt8\\).','Right — \\(\\sqrt{1+4}=\\sqrt{4+1}\\); square symmetry causes it.','\\(\\sqrt2\\) vs \\(\\sqrt5\\).','Symmetric domains have degeneracies.']},
+ {q:'Why does the circular membrane bring in Bessel functions?',
+  opts:['it\'s damped','the radial part of the wave equation in polar coordinates IS Bessel\'s equation','circles are nonlinear','arbitrary choice'],correct:1,
+  why:['No damping.','Right — separating in \\((r,\\theta)\\) leaves Bessel\'s equation; the regular solution is \\(J_n\\).','It\'s linear.','Forced by geometry.']},
+ {q:'For a drum fixed at the rim, the frequencies come from…',
+  opts:['multiples of \\(\\pi\\)','the zeros \\(\\alpha_{nm}\\) of \\(J_n\\) (since \\(J_n(\\beta R)=0\\))','the corners','the area only'],correct:1,
+  why:['That\'s the rectangular case.','Right — \\(\\beta=\\alpha_{nm}/R\\), so \\(\\omega=(\\alpha_{nm}/R)\\sqrt{\\tau/\\rho}\\).','A disk has no corners.','Both shape and radius enter via \\(\\alpha_{nm}/R\\).']},
+ {q:'Timoshenko theory matters most for…',
+  opts:['long slender beams at low modes','short, deep beams and high modes','strings','only static problems'],correct:1,
+  why:['There EB is already accurate.','Right — rotary inertia and shear matter when \\(r/\\ell\\) isn\'t small or n is large.','Strings have no bending.','It\'s about dynamics.']},
+ {q:'Writing the EB frequency as \\(\\omega_n^2=\\alpha^2 n^2\\pi^2/\\ell^4\\) is wrong because…',
+  opts:['it should be \\(\\pi^4\\), not \\(\\pi^2\\)','\\(\\alpha\\) should be squared twice','\\(\\ell\\) should be \\(\\ell^2\\)','nothing is wrong'],correct:0,
+  why:['Right — the correct limit is \\(\\omega_n^2=\\alpha^2 n^2\\pi^4/\\ell^4\\); the slide\'s \\(\\pi^2\\) is a typo.','\\(\\alpha^2\\) is correct.','\\(\\ell^4\\) is correct.','There is a specific error: the power of \\(\\pi\\).']}
+],7);
+}
+</script>
+</body>
+</html>

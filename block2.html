@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block 2 · Bars & shafts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+
+<header class="strip"><div class="wrap">
+  <p class="eyebrow">Block 2 · Inman §6.3–6.4</p>
+  <h1>Bars and shafts</h1>
+  <p>The same wave equation as the string — only the wave speed and the boundary conditions change. Plus the one new BC that trips people up: an inertia at the end.</p>
+</div></header>
+
+<section class="band bench"><div class="wrap">
+  <div class="bench-head">
+    <p>A clamped–free bar vibrating longitudinally. The lines are material slices; watch them bunch (compression) and spread (tension). Pick an axial mode.</p>
+    <div class="ctrls" role="group" aria-label="Mode">
+      <button id="m1" aria-pressed="true">Mode 1</button><button id="m2" aria-pressed="false">2</button><button id="m3" aria-pressed="false">3</button><button id="m4" aria-pressed="false">4</button>
+    </div>
+  </div>
+  <div class="fig hero-fig"><canvas id="c1" aria-label="Longitudinal bar vibration shown as a row of material slices moving along the axis"></canvas></div>
+  <div class="ctrls" style="margin-top:10px"><button id="pause">Pause</button></div>
+  <div class="readout">
+    <div><b>End conditions</b><span>clamped–free</span></div>
+    <div><b>Allowed values</b><span id="r1"></span></div>
+    <div><b>Natural frequency</b><span id="r2"></span></div>
+    <div><b>c for a bar</b><span>\(\sqrt{E/\rho}\)</span></div>
+  </div>
+  <p class="note">Clamped–free bars allow the half-integer values \(\sigma_n\ell = (2n-1)\pi/2\) — the same list as an organ pipe closed at one end.</p>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 1</div>
+    <h2>One equation, two more systems</h2>
+    <p>A bar's axial motion and a shaft's twist both obey the wave equation from Block 1. Only <b>c</b> changes:</p>
+    <div class="eq">$$c^2\,\frac{\partial^2 u}{\partial x^2} = \frac{\partial^2 u}{\partial t^2}$$<small>bar: \(u\)=axial displacement, \(c=\sqrt{E/\rho}\) · shaft: \(u=\theta\) twist, \(c=\sqrt{G/\rho}\)</small></div>
+    <p>So every technique from the string carries over: separate variables, apply BCs for \(\sigma_n\), then \(\omega_n = c\sigma_n\).</p>
+    <ul class="tight">
+      <li><b>Bar</b> — axial stiffness \(E\) resists stretch; \(c = \sqrt{E/\rho}\).</li>
+      <li><b>Shaft</b> — shear stiffness \(G\) resists twist; \(c = \sqrt{G/\rho}\).</li>
+    </ul>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c2" aria-label="Top: a bar stretching axially. Bottom: a shaft twisting about its axis."></canvas></div>
+    <p class="note">Top: bar, slices move <i>along</i> the axis. Bottom: shaft, cross-sections rotate <i>about</i> the axis. Same maths, different picture.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 2</div>
+    <h2>Fixed and free ends</h2>
+    <p>Two clean boundary conditions cover most problems:</p>
+    <ul class="tight">
+      <li><b>Fixed (clamped):</b> no displacement, \(X = 0\).</li>
+      <li><b>Free:</b> no internal force, so the slope vanishes, \(X' = 0\) (for a bar, \(EA\,X' = 0\)).</li>
+    </ul>
+    <p>The <b>free end is the trap</b>: it is \(X' = 0\), not \(X = 0\). Flip the right end below and watch which list of \(\sigma_n\) you get.</p>
+    <div class="key"><b id="k2"></b><br><span id="k2b"></span></div>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c3" aria-label="Mode shape X of x for the chosen end conditions, with end markers"></canvas></div>
+    <div class="row">
+      <label for="bc">Right end</label>
+      <select id="bc"><option value="free">free (X′=0)</option><option value="fixed">fixed (X=0)</option></select>
+      <label for="mn">Mode</label>
+      <input type="range" id="mn" min="1" max="4" step="1" value="1"><span class="val" id="mnv">1</span>
+    </div>
+    <p class="note">Left end is clamped. Red dots mark the ends; a free end is an antinode, a fixed end is a node.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 3</div>
+    <h2>An inertia at the end</h2>
+    <p>Put a mass on the end of a bar (or a disk on a shaft). The end is now neither free nor fixed — the internal force must supply that inertia's acceleration:</p>
+    <div class="eq">$$EA\,X'(\ell) = M\,\omega^2 X(\ell)$$<small>the end force equals mass × acceleration of the tip</small></div>
+    <p>With the clamped-end shape \(X = \sin\sigma x\), this becomes a <b>transcendental characteristic equation</b>:</p>
+    <div class="eq">$$\tan\sigma\ell = \frac{\beta}{\sigma\ell},\qquad \beta=\frac{\text{bar mass}}{\text{tip mass}}=\frac{\rho A\ell}{M}$$</div>
+    <p>No neat formula — find the roots graphically or numerically. Drag \(\beta\) and watch where the curves cross; those crossings are the \(\sigma_n\ell\).</p>
+    <div class="key"><b>Limits:</b> tiny tip mass (\(\beta\to\infty\)) recovers the <b>free</b> end, \(\sigma_n\ell\to(2n-1)\pi/2\). Huge tip mass (\(\beta\to0\)) pins it like a <b>fixed</b> end, \(\sigma_n\ell\to n\pi\).</div>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c4" aria-label="Plot of tan(sigma L) and beta over sigma L; their intersections are the roots"></canvas></div>
+    <div class="row"><label for="bta">mass ratio β</label><input type="range" id="bta" min="0.05" max="20" step="0.05" value="2"><span class="val" id="btav">2.00</span></div>
+    <p class="val" id="rootmsg" aria-live="polite"></p>
+    <p class="note">Blue: \(\tan\sigma\ell\). Red: \(\beta/(\sigma\ell)\). Green dots: the roots \(\sigma_n\ell\), found live by bisection. Then \(\omega_n = \sigma_n\sqrt{E/\rho}\).</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="quiz" id="quiz"><h2>Check your understanding</h2><p class="sub">Instant feedback; retry until it clicks.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap worked">
+  <h2>Worked problem — shaft with a disk on the end</h2>
+  <p class="sub">Assignment 2, Q2. A good example of the end-inertia boundary condition and a transcendental characteristic equation.</p>
+  <div class="prob">
+    <div>
+      <h3>Torsional vibration of a clamped shaft carrying a disk</h3>
+      <p class="statement">A uniform shaft is clamped at \(x=0\) and carries a rigid disk of rotary inertia \(J_0\) at the free end \(x=\ell\). Find the first three natural frequencies of torsional vibration. Take \(\ell=0.5\,\text{m}\), polar area moment \(J=5\,\text{m}^4\), \(G=2.5\times10^9\,\text{Pa}\), \(\rho=2700\,\text{kg/m}^3\), \(J_0=10\,\text{kg}\cdot\text{m}^2\).</p>
+      <div class="gf"><b>Given / find</b>
+        <div>BCs: \(\theta(0,t)=0\); &nbsp; tip disk \(GJ\,\theta_x(\ell,t) = -J_0\,\theta_{tt}(\ell,t)\)</div>
+        <div>Find: \(\omega_1,\omega_2,\omega_3\)</div>
+      </div>
+      <p class="try">Try each step yourself first, then open “Show this step”.</p>
+    </div>
+    <div class="probfig" aria-hidden="true">
+      <svg viewBox="0 0 240 120">
+        <line x1="24" y1="30" x2="24" y2="90" stroke="var(--ink)" stroke-width="3"/>
+        <line x1="24" y1="38" x2="34" y2="46" stroke="var(--ink)"/><line x1="24" y1="52" x2="34" y2="60" stroke="var(--ink)"/><line x1="24" y1="66" x2="34" y2="74" stroke="var(--ink)"/>
+        <rect x="24" y="54" width="150" height="12" fill="var(--zone)" stroke="var(--line)"/>
+        <ellipse cx="190" cy="60" rx="14" ry="34" fill="var(--zone)" stroke="var(--cobalt)" stroke-width="2.5"/>
+        <path d="M190 20 a30 10 0 0 1 22 8" fill="none" stroke="var(--red)" stroke-width="2"/>
+        <polygon points="212,28 205,25 210,33" fill="var(--red)"/>
+        <text x="184" y="108" fill="var(--muted)" font-size="12" font-family="Inter">J₀</text>
+        <text x="16" y="108" fill="var(--muted)" font-size="11" font-family="Inter">x=0</text>
+        <text x="150" y="108" fill="var(--muted)" font-size="11" font-family="Inter">x=ℓ</text>
+      </svg>
+    </div>
+  </div>
+
+  <ol class="wsteps">
+    <li class="wstep">
+      <h3><span class="sx">Step 1</span> — Separate variables</h3>
+      <p class="guide">Write \(\theta=\phi(x)q(t)\) and split the torsional wave equation.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>With \(c=\sqrt{G/\rho}\), separation gives a spatial and a temporal ODE:</p>
+        $$\phi'' + \sigma^2\phi = 0,\qquad \ddot q + c^2\sigma^2 q = 0,\qquad \omega=\sigma c$$
+        <p>The spatial solution is \(\phi(x)=A\sin\sigma x + B\cos\sigma x\).</p>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 2</span> — Clamp at \(x=0\)</h3>
+      <p class="guide">A clamped end can't rotate: \(\phi(0)=0\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\phi(0)=A\sin 0 + B\cos 0 = B = 0 \;\Rightarrow\; \boxed{\phi(x)=A\sin\sigma x}$$
+      </div></details>
+    </li>
+
+    <li class="wstep tool">
+      <h3><span class="sx">Tool</span> — The end-inertia boundary condition</h3>
+      <p class="guide">The shaft's internal torque at the tip must accelerate the disk. Replace \(\theta_{tt}\) using \(\ddot q=-\omega^2 q\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>Internal torque \(=GJ\,\theta_x\). At the tip it drives the disk: \(GJ\,\theta_x(\ell,t)=-J_0\,\theta_{tt}(\ell,t)\). Put \(\theta=\phi q\) and \(\ddot q=-\omega^2 q\):</p>
+        $$GJ\,\phi'(\ell)\,q = -J_0\,\phi(\ell)\,\ddot q = J_0\,\omega^2\,\phi(\ell)\,q$$
+        <p>Cancel \(q\), and use \(\omega^2=\sigma^2 c^2=\sigma^2 G/\rho\):</p>
+        $$GJ\,\phi'(\ell)=J_0\,\sigma^2\tfrac{G}{\rho}\,\phi(\ell)\;\Rightarrow\; J\,\phi'(\ell)=\frac{J_0\sigma^2}{\rho}\,\phi(\ell)$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 3</span> — Form the characteristic equation</h3>
+      <p class="guide">Substitute \(\phi=A\sin\sigma x\) (so \(\phi'=A\sigma\cos\sigma x\)) and simplify.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$J\,A\sigma\cos\sigma\ell=\frac{J_0\sigma^2}{\rho}A\sin\sigma\ell$$
+        <p>Divide by \(A\sigma\cos\sigma\ell\):</p>
+        $$\boxed{\tan\sigma\ell=\frac{J\rho}{J_0\,\sigma}=\frac{J\rho\ell}{J_0}\cdot\frac{1}{\sigma\ell}}$$
+        <p>Same \(\tan\sigma\ell = \beta/(\sigma\ell)\) shape as the figure above, with \(\beta=J\rho\ell/J_0\).</p>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 4</span> — Put the numbers in</h3>
+      <p class="guide">Compute \(\beta=J\rho\ell/J_0\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\beta=\frac{J\rho\ell}{J_0}=\frac{(5)(2700)(0.5)}{10}=675 \;\Rightarrow\; \tan\sigma\ell=\frac{675}{\sigma\ell}$$
+        <p>Because \(675\) is large, the right-hand curve is high, so the crossings sit <i>just below</i> each vertical asymptote of \(\tan\) — i.e. near \((2n-1)\pi/2\).</p>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 5</span> — Find the roots and the frequencies</h3>
+      <p class="guide">Solve \(\sigma\ell\sin\sigma\ell - 675\cos\sigma\ell=0\) (the pole-free form), then \(\sigma=\sigma\ell/\ell\) and \(\omega=\sigma c\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\sigma_1\ell=1.5685,\quad \sigma_2\ell=4.7054,\quad \sigma_3\ell=7.8424$$
+        <p>With \(\ell=0.5\) and \(c=\sqrt{G/\rho}=\sqrt{2.5\times10^9/2700}=962.3\,\text{m/s}\):</p>
+        $$\sigma_1=3.137,\quad \sigma_2=9.411,\quad \sigma_3=15.685\ \text{rad/m}$$
+        <p class="chk">Check: the roots are just under \(\pi/2, 3\pi/2, 5\pi/2 = 1.571, 4.712, 7.854\) — as expected for a large \(\beta\).</p>
+      </div></details>
+    </li>
+
+    <li class="final">
+      <h3>Final answer</h3>
+      $$\boxed{\omega_1\approx 3019,\quad \omega_2\approx 9056,\quad \omega_3\approx 15093\ \text{rad/s}}$$
+      <p class="series">Each \(\omega_n=\sigma_n c\). The disk is light relative to the shaft here (\(\beta=675\gg1\)), so the shaft behaves almost like a clamped–free one.</p>
+      <p class="note">Tie it back: the Step-3 figure plots exactly \(\tan\sigma\ell=\beta/(\sigma\ell)\). This problem is the same picture with a very large \(\beta\) (off the slider's range), which pushes every root up against \((2n-1)\pi/2\).</p>
+    </li>
+  </ol>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:16px">Boundary-condition cheat sheet</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>End condition</th><th>Physical meaning</th><th>Bar / shaft condition</th><th>Effect on the shape</th></tr></thead>
+    <tbody>
+      <tr><td>Fixed / clamped</td><td>can't move</td><td>\(X = 0\)</td><td>node (zero) at that end</td></tr>
+      <tr><td>Free</td><td>no internal force</td><td>\(X' = 0\)</td><td>antinode (max) at that end</td></tr>
+      <tr><td>End inertia</td><td>mass / disk attached</td><td>\(EA\,X' = M\omega^2X\)</td><td>root between free and fixed</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:14px">Then always: solve for \(\sigma_n\), get \(\omega_n = c\sigma_n\), and use orthogonality for the initial-condition coefficients — the Block 1 recipe.</p>
+  <nav class="pager" id="pager" aria-label="Lesson navigation" style="margin-top:22px"></nav>
+</div></section>
+
+<script>window.PAGE=2;</script>
+<script src="shared.js"></script>
+<script>
+{
+const V=window.VIB,$=V.$,PI=V.PI;
+const sg=['','₁','₂','₃','₄'];
+
+/* hero: clamped-free axial bar */
+let n=1;
+const sigL=k=>(2*k-1)*PI/2;
+const setMode=k=>{n=k;for(let i=1;i<=4;i++)$('m'+i).setAttribute('aria-pressed',String(i===k));
+ V.tex($('r1'),'\\sigma_'+k+'\\ell = '+(2*k-1)+'\\pi/2','s'+sg[k]+'l = '+(2*k-1)+'pi/2');
+ V.tex($('r2'),'\\omega_'+k+' = \\tfrac{'+(2*k-1)+'\\pi}{2}\\,c/\\ell','w'+sg[k]);};
+for(let i=1;i<=4;i++)$('m'+i).addEventListener('click',()=>setMode(i));
+V.ready(()=>setMode(1));
+V.wirePause($('pause'));
+V.anim(()=>{const T=V.time(),col=V.col,{x,W,H}=V.fit($('c1'));const m=Math.max(34,W*.07),y0=H/2,L=W-2*m;const s=sigL(n);const ct=Math.cos(s*T*.5);
+ const hb=H*.18;x.save();x.strokeStyle=col.line;x.lineWidth=1.5;x.strokeRect(m,y0-hb,L,2*hb);x.restore();
+ V.wall(x,m,y0,-1,hb+6);
+ const Ns=26,A=Math.min(L*.05,18);
+ for(let i=0;i<=Ns;i++){const u=i/Ns,Xx=Math.sin(s*u),dx=A*Xx*ct,px=m+u*L+dx,comp=s*Math.cos(s*u)*ct;
+   x.save();x.globalAlpha=.9;x.strokeStyle=comp<0?col.red:col.cobalt;x.lineWidth=2;x.beginPath();x.moveTo(px,y0-hb+3);x.lineTo(px,y0+hb-3);x.stroke();x.restore();}
+ V.dot(x,m+L+A*Math.sin(s)*ct,y0,5,col.red);
+ V.label(x,'x = 0',m,y0+hb+20);V.label(x,'free tip',m+L,y0+hb+20,col.red);
+ V.label(x,'blue = tension   red = compression',m+L/2,y0-hb-10,col.muted);});
+
+/* step1 */
+V.anim(()=>{const T=V.time(),col=V.col,{x,W,H}=V.fit($('c2'));const m=Math.max(30,W*.07),L=W-2*m;
+ const yb=H*.28,hb=H*.1,s=PI/2,ct=Math.cos(s*T*.5),A=Math.min(L*.05,16);
+ x.save();x.strokeStyle=col.line;x.lineWidth=1.5;x.strokeRect(m,yb-hb,L,2*hb);x.restore();V.wall(x,m,yb,-1,hb+5);
+ for(let i=0;i<=20;i++){const u=i/20,px=m+u*L+A*Math.sin(s*u)*ct;x.save();x.strokeStyle=col.cobalt;x.lineWidth=1.5;x.beginPath();x.moveTo(px,yb-hb+2);x.lineTo(px,yb+hb-2);x.stroke();x.restore();}
+ V.label(x,'bar — axial',m,yb-hb-8,col.muted,'left');
+ const ys=H*.72,rr=H*.12,ct2=Math.cos(s*T*.5);
+ x.save();x.strokeStyle=col.line;x.lineWidth=1.5;x.beginPath();x.moveTo(m,ys-rr);x.lineTo(m+L,ys-rr);x.moveTo(m,ys+rr);x.lineTo(m+L,ys+rr);x.stroke();x.restore();V.wall(x,m,ys,-1,rr+5);
+ for(let i=0;i<=16;i++){const u=i/16,px=m+u*L,th=0.9*Math.sin(s*u)*ct2;
+   x.save();x.strokeStyle=col.cobalt;x.globalAlpha=.85;x.lineWidth=2;x.beginPath();x.moveTo(px,ys-rr*Math.cos(th));x.lineTo(px,ys+rr*Math.cos(th));x.stroke();
+   x.fillStyle=col.red;x.beginPath();x.arc(px,ys-rr*Math.cos(th),2.5,0,2*PI);x.fill();x.restore();}
+ V.label(x,'shaft — twist',m,ys-rr-8,col.muted,'left');});
+
+/* step2 */
+$('bc').addEventListener('change',upd);$('mn').addEventListener('input',upd);
+function upd(){const free=$('bc').value==='free',k=+$('mn').value;$('mnv').textContent=String(k);
+ if(free){V.tex($('k2'),'\\text{clamped–free}\\;\\Rightarrow\\;\\sigma_n\\ell=(2n-1)\\pi/2','clamped-free: sigma_n l=(2n-1)pi/2');$('k2b').textContent='fixed–fixed → σₙℓ = nπ. Free ends allow the extra half-wave.';}
+ else{V.tex($('k2'),'\\text{fixed–fixed}\\;\\Rightarrow\\;\\sigma_n\\ell=n\\pi','fixed-fixed: sigma_n l=n pi');$('k2b').textContent='Both ends pinned to zero: whole half-waves only.';}}
+V.ready(upd);
+V.anim(()=>{const T=V.time(),col=V.col,{x,W,H}=V.fit($('c3'));const m=Math.max(34,W*.09),y0=H/2,amp=H*.32;const free=$('bc').value==='free',k=+$('mn').value;
+ const s=free?(2*k-1)*PI/2:k*PI;const ct=Math.cos(s*T*.4);const f=u=>Math.sin(s*u);
+ V.base(x,m,W,y0);V.curve(x,m,W,y0,amp,u=>f(u),col.line,1.3,[3,5]);V.curve(x,m,W,y0,amp,u=>-f(u),col.line,1.3,[3,5]);
+ V.curve(x,m,W,y0,amp,u=>f(u)*ct,col.cobalt,3.4);
+ V.wall(x,m,y0,-1);
+ if(free){V.dot(x,W-m,y0-amp*f(1)*ct,6,col.red);V.label(x,'free (antinode)',W-m,y0+46,col.red);}
+ else{V.wall(x,W-m,y0,1);V.label(x,'fixed (node)',W-m,y0+46,col.red);}
+ V.dot(x,m,y0,6,col.red);V.label(x,'clamped',m,y0+46,col.red);
+ V.label(x,'σℓ = '+(s/PI).toFixed(2)+'π',m+(W-2*m)/2,y0-amp-10,col.cobalt);});
+
+/* step3 root plot */
+$('bta').addEventListener('input',upd3);
+let roots=[];
+function upd3(){const b=+$('bta').value;$('btav').textContent=b.toFixed(2);
+ roots=V.findRoots(s=>s*Math.sin(s)-b*Math.cos(s),0.0001,10.5,3000);
+ V.tex($('rootmsg'),'\\text{roots }\\sigma_n\\ell \\approx '+roots.slice(0,3).map(r=>r.toFixed(3)).join(',\\;'),'roots: '+roots.slice(0,3).map(r=>r.toFixed(3)).join(', '));}
+V.ready(upd3);
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c4'));const b=+$('bta').value;
+ const box={x:44,y:14,w:W-58,h:H-46},mp=V.mapper(box,{xmin:0,xmax:10.5,ymin:-6,ymax:6});
+ V.axes(x,mp,{xlabel:'σℓ'});
+ V.plotfn(x,mp,s=>Math.tan(s),col.cobalt,2.2);
+ V.plotfn(x,mp,s=>b/s,col.red,2.2);
+ roots.forEach((r,i)=>{if(r<10.5)V.mark(x,mp,r,Math.tan(r),col.green,i<3?('σ'+(i+1)):'');});
+ V.label(x,'tan σℓ',box.x+box.w-10,box.y+16,col.cobalt,'right');
+ V.label(x,'β/σℓ',box.x+box.w-10,box.y+34,col.red,'right');});
+
+/* quiz */
+V.quiz('quiz',[
+ {q:'The free end of a bar is which condition?',
+  opts:['\\(X=0\\) (displacement zero)','\\(X\' = 0\\) (slope / force zero)','\\(X\'\' = 0\\) (curvature)','both \\(X=0\\) and \\(X\'=0\\)'],correct:1,
+  why:['That\'s a fixed end; a free end can move.','Right — no internal axial force means \\(EA\\,X\'=0\\), an antinode.','That curvature condition belongs to beams.','One end gives one condition.']},
+ {q:'A torsional shaft uses which wave speed?',
+  opts:['\\(\\sqrt{E/\\rho}\\)','\\(\\sqrt{G/\\rho}\\) — shear modulus over density','\\(\\sqrt{\\tau/\\rho A}\\)','\\(\\sqrt{EI/\\rho A}\\)'],correct:1,
+  why:['That\'s the axial bar.','Right — twist is resisted by the shear modulus G.','That\'s the string.','That\'s the beam.']},
+ {q:'Clamped–free bars give \\(\\sigma_n\\ell=(2n-1)\\pi/2\\). Fixed–fixed gives…',
+  opts:['\\((2n-1)\\pi/4\\)','\\(n\\pi\\)','\\(n\\pi/2\\)','\\((2n+1)\\pi\\)'],correct:1,
+  why:['Not this case.','Right — two fixed ends force whole half-waves.','Quarter-wave spacing is wrong here.','Off by a factor and offset.']},
+ {q:'Attach a very heavy disk (\\(\\beta=J\\rho\\ell/J_0\\to0\\)). The end behaves like…',
+  opts:['a free end','a fixed end','a spring','it detaches'],correct:1,
+  why:['Free is the opposite limit (tiny inertia).','Right — huge inertia barely moves, so \\(\\tan\\sigma\\ell\\to0\\) gives \\(\\sigma_n\\ell\\to n\\pi\\).','No spring here, only inertia.','It\'s a boundary condition.']},
+ {q:'Why no closed-form \\(\\sigma_n\\) with an end inertia?',
+  opts:['the bar is nonlinear','\\(\\tan\\sigma\\ell=\\beta/(\\sigma\\ell)\\) is transcendental — \\(\\sigma\\ell\\) sits inside and outside a trig function','energy isn\'t conserved','the modes aren\'t orthogonal'],correct:1,
+  why:['It\'s linear.','Right — solve it numerically or graphically.','Energy is conserved.','The modes are still orthogonal (with the tip inertia included).']},
+ {q:'Once you have \\(\\sigma_n\\) for a bar, the frequency is…',
+  opts:['\\(\\omega_n=c\\sigma_n^2\\)','\\(\\omega_n=c\\sigma_n\\)','\\(\\omega_n=c/\\sigma_n\\)','\\(\\omega_n=\\sigma_n/c\\)'],correct:1,
+  why:['Squaring is for beams.','Right — a 2nd-order system, so \\(\\omega_n=c\\sigma_n\\).','Dimensionally wrong.','Inverted.']}
+],2);
+}
+</script>
+</body>
+</html>

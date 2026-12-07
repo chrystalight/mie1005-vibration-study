@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block 3 · Euler–Bernoulli beams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+
+<header class="strip"><div class="wrap">
+  <p class="eyebrow">Block 3 · Inman §6.5</p>
+  <h1>Euler–Bernoulli beams</h1>
+  <p>A fourth-order equation, four BCs, and sinh/cosh join the party. Pick the end conditions and watch the characteristic equation, its roots, and the mode shape appear.</p>
+</div></header>
+
+<section class="band bench"><div class="wrap">
+  <div class="bench-head">
+    <p>Choose what each end does. The beam picks its own mode shapes and frequencies — computed live from the boundary conditions.</p>
+    <div class="ctrls">
+      <label for="le" style="font-weight:600;font-size:15px">Left</label>
+      <select id="le"><option value="clamped">clamped</option><option value="pinned">pinned</option><option value="free">free</option></select>
+      <label for="re" style="font-weight:600;font-size:15px">Right</label>
+      <select id="re"><option value="pinned">pinned</option><option value="clamped">clamped</option><option value="free">free</option></select>
+      <label for="md" style="font-weight:600;font-size:15px">Mode</label>
+      <input type="range" id="md" min="1" max="4" step="1" value="1"><span class="val" id="mdv">1</span>
+      <button id="pause">Pause</button>
+    </div>
+  </div>
+  <div class="fig hero-fig"><canvas id="c1" aria-label="Animated beam mode shape for the chosen boundary conditions"></canvas></div>
+  <div class="readout">
+    <div><b>End conditions</b><span id="r0">clamped–pinned</span></div>
+    <div><b>Characteristic eq.</b><span id="r1"></span></div>
+    <div><b>Root βₙℓ</b><span id="r2">—</span></div>
+    <div><b>Frequency</b><span id="r3"></span></div>
+  </div>
+  <p class="note">\(\omega_n = \beta_n^2\,c\) with \(c = \sqrt{EI/\rho A}\). Note the square — beams rise in frequency much faster than strings.</p>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 1</div>
+    <h2>Fourth order, four pieces</h2>
+    <p>Bending resistance depends on the curvature of the curvature, so the beam equation is fourth-order in space:</p>
+    <div class="eq">$$c^2\,\frac{\partial^4 w}{\partial x^4} + \frac{\partial^2 w}{\partial t^2} = 0,\qquad c=\sqrt{EI/\rho A}$$<small>note \(EI\) (bending stiffness), not just \(E\)</small></div>
+    <p>Separating variables gives \(X''''-\beta^4 X=0\) with \(\beta^4=\omega^2/c^2\). A fourth-order ODE needs four independent pieces, so two hyperbolic terms appear:</p>
+    <div class="eq">$$X(x) = a_1\sin\beta x + a_2\cos\beta x + a_3\sinh\beta x + a_4\cosh\beta x$$</div>
+    <div class="key"><b>$$\omega_n = c\,\beta_n^2$$</b>the big difference from strings and bars. Because \(\beta\) is squared, the gap between beam modes widens fast.</div>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c2" aria-label="The four basis functions sin, cos, sinh, cosh"></canvas></div>
+    <p class="note">The four building blocks over \(0\dots\beta\ell\). Sines/cosines oscillate; sinh/cosh ramp. The BCs decide how much of each.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step rev">
+  <div class="side">
+    <div class="fig"><canvas id="c3" aria-label="Plot of the characteristic function; its zero crossings are the roots beta-n-L"></canvas></div>
+    <p class="note" id="plotnote">Blue: the characteristic function \(\chi(\beta\ell)\). Green dots: its zeros, the allowed \(\beta_n\ell\) — found live by bisection.</p>
+  </div>
+  <div>
+    <div class="fig-num">Step 2</div>
+    <h2>Boundary conditions → characteristic equation</h2>
+    <p>Each end contributes two conditions. Assembling the four into a 4×4 system and demanding a non-trivial solution gives \(\det = 0\) — a transcendental <b>characteristic equation</b>.</p>
+    <ul class="tight">
+      <li><b>Clamped:</b> \(w = 0\) and slope \(w' = 0\).</li>
+      <li><b>Pinned:</b> \(w = 0\) and moment \(w'' = 0\).</li>
+      <li><b>Free:</b> moment \(w'' = 0\) and shear \(w''' = 0\).</li>
+    </ul>
+    <p>The classic forms (all equivalent to \(\det = 0\)):</p>
+    <div class="eq" style="font-size:15px">$$\text{clamped–clamped / free–free: } \cos\beta\ell\,\cosh\beta\ell = 1$$ $$\text{pinned–pinned: } \sin\beta\ell = 0 \Rightarrow \beta_n\ell = n\pi$$ $$\text{clamped–pinned / pinned–free: } \tan\beta\ell = \tanh\beta\ell$$</div>
+    <div id="results"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 3</div>
+    <h2>Each root is a mode shape</h2>
+    <p>Plug a root \(\beta_n\ell\) back into the 4×4 system and solve for the coefficient ratios \(a_1:a_2:a_3:a_4\). That fixes the mode shape (up to scale) — here it's computed as the null-vector of the boundary-condition matrix.</p>
+    <p>Check the ends: a <b>clamped</b> end has zero height <i>and</i> zero slope (flat against the wall); a <b>pinned</b> end has zero height but a kink is allowed; a <b>free</b> end can have both. The quickest way to sanity-check a sketch.</p>
+    <div class="key"><b>Exam check:</b> a free end is \(w'' = 0\) <i>and</i> \(w''' = 0\) (zero moment and shear) — never \(w = 0\).</div>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c4" aria-label="The selected mode shape with end-condition markers"></canvas></div>
+    <p class="note">Same shape as the hero, drawn still so you can read the ends.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="quiz" id="quiz"><h2>Check your understanding</h2><p class="sub">Instant feedback; retry until it clicks.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap worked">
+  <h2>Worked problem — the cantilever beam</h2>
+  <p class="sub">The clamped–free beam you'll see on the exam. Derive its characteristic equation from scratch, then read off the roots.</p>
+  <div class="prob">
+    <div>
+      <h3>Natural frequencies of a cantilever (clamped–free) beam</h3>
+      <p class="statement">A uniform beam is clamped at \(x=0\) and free at \(x=\ell\). Find its characteristic equation and the first natural frequency.</p>
+      <div class="gf"><b>Given / find</b>
+        <div>Clamped at 0: \(X(0)=0,\ X'(0)=0\)</div>
+        <div>Free at \(\ell\): \(X''(\ell)=0,\ X'''(\ell)=0\)</div>
+        <div>Find: characteristic equation and \(\beta_1\ell,\ \omega_1\)</div>
+      </div>
+      <p class="try">Try each step yourself first, then open “Show this step”.</p>
+    </div>
+    <div class="probfig" aria-hidden="true">
+      <svg viewBox="0 0 240 120">
+        <line x1="30" y1="24" x2="30" y2="96" stroke="var(--ink)" stroke-width="3"/>
+        <line x1="30" y1="32" x2="40" y2="40" stroke="var(--ink)"/><line x1="30" y1="46" x2="40" y2="54" stroke="var(--ink)"/><line x1="30" y1="60" x2="40" y2="68" stroke="var(--ink)"/><line x1="30" y1="74" x2="40" y2="82" stroke="var(--ink)"/>
+        <path d="M30 60 C 110 60, 150 50, 210 34" fill="none" stroke="var(--cobalt)" stroke-width="3"/>
+        <line x1="30" y1="60" x2="210" y2="60" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 5"/>
+        <circle cx="210" cy="34" r="3.5" fill="var(--red)"/>
+        <text x="20" y="112" fill="var(--muted)" font-size="11" font-family="Inter">x=0</text>
+        <text x="196" y="112" fill="var(--muted)" font-size="11" font-family="Inter">x=ℓ (free)</text>
+      </svg>
+    </div>
+  </div>
+
+  <ol class="wsteps">
+    <li class="wstep tool">
+      <h3><span class="sx">Tool</span> — Derivatives of the four pieces</h3>
+      <p class="guide">You'll need \(X', X'', X'''\). Differentiate the general solution (drop the common \(\beta\) powers — they don't affect the roots).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>With \(X=a_1\sin\beta x+a_2\cos\beta x+a_3\sinh\beta x+a_4\cosh\beta x\):</p>
+        $$X' \propto a_1\cos\beta x-a_2\sin\beta x+a_3\cosh\beta x+a_4\sinh\beta x$$
+        $$X'' \propto -a_1\sin\beta x-a_2\cos\beta x+a_3\sinh\beta x+a_4\cosh\beta x$$
+        $$X''' \propto -a_1\cos\beta x+a_2\sin\beta x+a_3\cosh\beta x+a_4\sinh\beta x$$
+        <p>Remember \(\tfrac{d}{dx}\sinh=\cosh\) and \(\tfrac{d}{dx}\cosh=\sinh\) (no sign flip, unlike sin/cos).</p>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 1</span> — Apply the clamped end at \(x=0\)</h3>
+      <p class="guide">Use \(\sin0=\sinh0=0\) and \(\cos0=\cosh0=1\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$X(0)=a_2+a_4=0 \;\Rightarrow\; a_4=-a_2$$
+        $$X'(0)=a_1+a_3=0 \;\Rightarrow\; a_3=-a_1$$
+        <p>Two constants eliminated; only \(a_1,a_2\) remain.</p>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 2</span> — Apply the free end at \(x=\ell\)</h3>
+      <p class="guide">Set \(X''(\ell)=0\) and \(X'''(\ell)=0\), then substitute \(a_3=-a_1,\ a_4=-a_2\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>Write \(s=\sin\beta\ell,\ c=\cos\beta\ell,\ sh=\sinh\beta\ell,\ ch=\cosh\beta\ell\). Then</p>
+        $$X''(\ell)=0:\quad a_1(s+sh)+a_2(c+ch)=0$$
+        $$X'''(\ell)=0:\quad a_1(c+ch)+a_2(sh-s)=0$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 3</span> — Non-trivial solution ⇒ determinant = 0</h3>
+      <p class="guide">A \(2\times2\) homogeneous system has a non-zero solution only if its determinant vanishes.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\det\begin{bmatrix}s+sh & c+ch\\ c+ch & sh-s\end{bmatrix}=0$$
+        $$(s+sh)(sh-s)-(c+ch)^2=0$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 4</span> — Simplify with the Pythagorean identities</h3>
+      <p class="guide">Use \(\sinh^2-\cosh^2=-1\) and \(\sin^2+\cos^2=1\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$(sh^2-s^2)-(c^2+2c\,ch+ch^2)=0$$
+        <p>Regroup \(sh^2-ch^2=-1\) and \(-s^2-c^2=-1\):</p>
+        $$(\underbrace{sh^2-ch^2}_{-1})+(\underbrace{-s^2-c^2}_{-1})-2\,c\,ch=0 \;\Rightarrow\; -2-2\cos\beta\ell\cosh\beta\ell=0$$
+        $$\boxed{\cos\beta\ell\,\cosh\beta\ell=-1}$$
+        <div class="trap"><b>Sign trap:</b> it's \(=-1\) for the cantilever, versus \(=+1\) for clamped–clamped. One sign separates two very different beams.</div>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 5</span> — Roots and the first frequency</h3>
+      <p class="guide">Because \(\cosh\) grows fast, \(\cos\beta\ell\) must be tiny, so roots sit near \((2n-1)\pi/2\) — but the first one is lower.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\beta_1\ell=1.8751,\quad \beta_2\ell=4.6941,\quad \beta_3\ell=7.8548,\dots$$
+        <p>Then \(\omega_n=\beta_n^2\,c=(\beta_n\ell)^2\dfrac{1}{\ell^2}\sqrt{\dfrac{EI}{\rho A}}\). For the first mode:</p>
+        $$\omega_1=(1.8751)^2\frac{1}{\ell^2}\sqrt{\frac{EI}{\rho A}}=3.516\,\frac{1}{\ell^2}\sqrt{\frac{EI}{\rho A}}$$
+        <p class="chk">Check: for \(n>2\), \(\beta_n\ell\to(2n-1)\pi/2\) (e.g. \(5\pi/2=7.854\approx\beta_3\ell\)).</p>
+      </div></details>
+    </li>
+
+    <li class="final">
+      <h3>Final answer</h3>
+      $$\boxed{\cos\beta\ell\,\cosh\beta\ell=-1,\qquad \beta_1\ell=1.8751,\qquad \omega_1=3.516\,\frac{1}{\ell^2}\sqrt{\frac{EI}{\rho A}}}$$
+      <p class="series">Higher modes: \(\omega_2=22.03\,\tfrac{1}{\ell^2}\sqrt{EI/\rho A}\), \(\omega_3=61.70\,\tfrac{1}{\ell^2}\sqrt{EI/\rho A}\).</p>
+      <p class="note">Tie it back: choose <b>Left = clamped, Right = free</b> in the picker above. The plotted \(\chi(\beta\ell)\) crosses zero at \(1.875, 4.694, 7.855\) and the mode shape matches the sketch here.</p>
+    </li>
+  </ol>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:16px">Beam BC reference</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>End</th><th>Conditions</th><th>Shape at that end</th></tr></thead>
+    <tbody>
+      <tr><td>Clamped (fixed)</td><td>\(w = 0,\ w' = 0\)</td><td>flat against the wall</td></tr>
+      <tr><td>Pinned (simply supported)</td><td>\(w = 0,\ w'' = 0\)</td><td>held down, free to rotate</td></tr>
+      <tr><td>Free</td><td>\(w'' = 0,\ w''' = 0\)</td><td>max height and slope</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:14px">First roots to sanity-check your solver: pinned–pinned \(\pi\approx3.142\), clamped–pinned \(3.927\), clamped–clamped \(4.730\), cantilever \(1.875\).</p>
+  <nav class="pager" id="pager" aria-label="Lesson navigation" style="margin-top:22px"></nav>
+</div></section>
+
+<script>window.PAGE=3;</script>
+<script src="shared.js"></script>
+<script>
+{
+const V=window.VIB,$=V.$,PI=V.PI;
+
+function rowsAt(a){const s=Math.sin(a),c=Math.cos(a),sh=Math.sinh(a),ch=Math.cosh(a);
+ return [[s,c,sh,ch],[c,-s,ch,sh],[-s,-c,sh,ch],[-c,s,ch,sh]];}
+const condRows={clamped:[0,1],pinned:[0,2],free:[2,3]};
+function buildM(z,l,r){const R0=rowsAt(0),Rz=rowsAt(z),rows=[];condRows[l].forEach(i=>rows.push(R0[i].slice()));condRows[r].forEach(i=>rows.push(Rz[i].slice()));return rows;}
+function fam(l,r){const s=[l,r].slice().sort().join('-');
+ if(s==='clamped-clamped'||s==='free-free')return {k:'cc',g:z=>Math.cos(z)*Math.cosh(z)-1,eq:'\\cos\\beta\\ell\\,\\cosh\\beta\\ell = 1'};
+ if(s==='pinned-pinned')return {k:'pp',g:z=>Math.sin(z),eq:'\\sin\\beta\\ell = 0\\;\\Rightarrow\\;\\beta_n\\ell=n\\pi'};
+ if(s==='clamped-pinned'||s==='free-pinned')return {k:'cp',g:z=>Math.sin(z)*Math.cosh(z)-Math.cos(z)*Math.sinh(z),eq:'\\tan\\beta\\ell = \\tanh\\beta\\ell'};
+ return {k:'cf',g:z=>Math.cos(z)*Math.cosh(z)+1,eq:'\\cos\\beta\\ell\\,\\cosh\\beta\\ell = -1'};
+}
+function nullvec(M){const n=4,S=[];for(let i=0;i<n;i++){S.push([]);for(let j=0;j<n;j++){let s=0;for(let k=0;k<n;k++)s+=M[k][i]*M[k][j];S[i].push(s);}}
+ const e=V.jacobi(S);let mi=0;for(let i=1;i<n;i++)if(e.val[i]<e.val[mi])mi=i;return e.vec.map(r=>r[mi]);}
+function shapeFn(a,z){return u=>a[0]*Math.sin(z*u)+a[1]*Math.cos(z*u)+a[2]*Math.sinh(z*u)+a[3]*Math.cosh(z*u);}
+function normShape(f){let mx=0;for(let i=0;i<=200;i++)mx=Math.max(mx,Math.abs(f(i/200)));mx=mx||1;return u=>f(u)/mx;}
+
+let L='clamped',R='pinned',modeN=1,roots=[],F=fam(L,R),curShape=u=>0;
+function recompute(){
+ L=$('le').value;R=$('re').value;F=fam(L,R);modeN=+$('md').value;$('mdv').textContent=String(modeN);
+ roots=V.findRoots(F.g,0.1,13,4000).filter(r=>r>0.05);
+ $('r0').textContent=L+'–'+R;
+ const bl=roots[modeN-1];
+ if(bl){const a=nullvec(buildM(bl,L,R));curShape=normShape(shapeFn(a,bl));}else{curShape=u=>0;}
+ V.tex($('r1'),F.eq,F.eq.replace(/\\[a-z]+|[{}]/g,''));
+ $('r2').textContent=bl?bl.toFixed(4):'—';
+ V.tex($('r3'),'\\omega_n=\\beta_n^2 c','w_n=b_n^2 c');
+ V.renderMath && V.renderMath($('r1').parentNode);
+ $('results').innerHTML='<p style="margin:0 0 6px"><b>Characteristic equation:</b> \\('+F.eq+'\\)</p>'+
+   '<p style="margin:0"><b>First roots \\(\\beta_n\\ell\\)</b> (computed live): <span class="m">'+roots.slice(0,4).map(r=>r.toFixed(4)).join(', ')+'</span></p>';
+ if(V.renderMath)V.renderMath($('results'));
+}
+['le','re','md'].forEach(id=>$(id).addEventListener('input',recompute));
+['le','re'].forEach(id=>$(id).addEventListener('change',recompute));
+V.wirePause($('pause'));
+V.ready(recompute);
+
+function drawBeam(cid,still){const col=V.col,{x,W,H}=V.fit($(cid));const m=Math.max(36,W*.09),y0=H/2,amp=H*.33;
+ const ct=still?1:Math.cos((roots[modeN-1]||1)*(roots[modeN-1]||1)*V.time()*.12);
+ V.base(x,m,W,y0);
+ V.curve(x,m,W,y0,amp,u=>curShape(u),col.line,1.2,[3,5]);V.curve(x,m,W,y0,amp,u=>-curShape(u),col.line,1.2,[3,5]);
+ V.curve(x,m,W,y0,amp,u=>curShape(u)*ct,col.cobalt,3.4);
+ const endMark=(end,px,u)=>{const yv=y0-amp*curShape(u)*ct;
+   if(end==='clamped'){V.wall(x,px,y0,px<W/2?-1:1);x.save();x.strokeStyle=col.red;x.lineWidth=2;x.setLineDash([4,4]);x.beginPath();x.moveTo(px-14,yv);x.lineTo(px+14,yv);x.stroke();x.restore();V.dot(x,px,yv,5,col.red);}
+   else if(end==='pinned'){x.save();x.fillStyle=col.ink;x.beginPath();x.moveTo(px,y0);x.lineTo(px-9,y0+16);x.lineTo(px+9,y0+16);x.closePath();x.fill();x.restore();V.dot(x,px,yv,5,col.red);}
+   else{V.dot(x,px,yv,6,col.red);}};
+ endMark(L,m,0);endMark(R,W-m,1);
+ V.label(x,L,m,y0+52,col.muted);V.label(x,R,W-m,y0+52,col.muted);}
+V.anim(()=>drawBeam('c1',false));
+V.anim(()=>drawBeam('c4',true));
+
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c2'));const box={x:40,y:16,w:W-56,h:H-44},mp=V.mapper(box,{xmin:0,xmax:PI,ymin:-2.4,ymax:2.4});
+ V.axes(x,mp,{xlabel:'βx'});
+ V.plotfn(x,mp,Math.sin,col.cobalt,2.4);V.plotfn(x,mp,Math.cos,col.cobalt,2.4,[5,5]);
+ V.plotfn(x,mp,z=>Math.sinh(z)/Math.cosh(PI),col.red,2.4);V.plotfn(x,mp,z=>Math.cosh(z)/Math.cosh(PI),col.red,2.4,[5,5]);
+ V.label(x,'sin, cos',box.x+54,box.y+14,col.cobalt);V.label(x,'sinh, cosh (scaled)',box.x+box.w-10,box.y+14,col.red,'right');});
+
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c3'));const yr=F.k==='pp'?1.3:6;
+ const box={x:40,y:16,w:W-56,h:H-44},mp=V.mapper(box,{xmin:0,xmax:12,ymin:-yr,ymax:yr});
+ V.axes(x,mp,{xlabel:'βℓ'});
+ V.plotfn(x,mp,F.g,col.cobalt,2.4);
+ roots.forEach((r,i)=>{if(r<12)V.mark(x,mp,r,0,col.green,i<4?('β'+(i+1)):'');});
+ V.label(x,'χ(βℓ) = 0 at the roots',box.x+box.w-8,box.y+16,col.cobalt,'right');});
+
+V.quiz('quiz',[
+ {q:'Why does the beam equation carry sinh and cosh when the string equation doesn\'t?',
+  opts:['beams are nonlinear','it\'s 4th-order, so \\(X\'\'\'\'-\\beta^4X=0\\) has roots \\(\\pm i\\beta\\) and \\(\\pm\\beta\\)','beams are longer','sinh/cosh model damping'],correct:1,
+  why:['It\'s linear.','Right — the four characteristic roots give sin, cos (from \\(\\pm i\\beta\\)) and sinh, cosh (from \\(\\pm\\beta\\)).','Length is irrelevant to the form.','No damping in this model.']},
+ {q:'A classmate writes the beam free-end condition as \\(w=0\\). What\'s wrong?',
+  opts:['nothing','a free end carries no moment or shear: \\(w\'\'=0\\) and \\(w\'\'\'=0\\); its displacement is generally non-zero','it should be \\(w\'=0\\)','free ends don\'t exist'],correct:1,
+  why:['It\'s a real error.','Right — "free" means zero moment and zero shear; the tip can move and rotate.','\\(w\'=0\\) is the clamped slope condition.','Cantilevers are everywhere.']},
+ {q:'For a beam, \\(\\omega_n\\) relates to \\(\\beta_n\\) by…',
+  opts:['\\(\\omega_n=c\\beta_n\\)','\\(\\omega_n=c\\beta_n^2\\) — because it\'s 4th-order','\\(\\omega_n=c\\beta_n^3\\)','\\(\\omega_n=c\\sqrt{\\beta_n}\\)'],correct:1,
+  why:['That\'s the string/bar.','Right — \\(\\beta^4=\\omega^2/c^2\\) gives \\(\\omega=c\\beta^2\\).','Not cubed.','Not a root.']},
+ {q:'Which end lies flat against the wall (zero height AND zero slope)?',
+  opts:['pinned','clamped','free','guided'],correct:1,
+  why:['Pinned allows rotation.','Right — clamped fixes \\(w\\) and \\(w\'\\).','Free allows both.','Not used here.']},
+ {q:'Which pair shares \\(\\cos\\beta\\ell\\cosh\\beta\\ell=1\\)?',
+  opts:['clamped–pinned and pinned–free','clamped–clamped and free–free','pinned–pinned and clamped–free','clamped–free and free–free'],correct:1,
+  why:['Those share \\(\\tan\\beta\\ell=\\tanh\\beta\\ell\\).','Right — clamped–clamped and free–free give the same equation (and frequencies, apart from rigid-body modes).','Those differ (\\(\\sin\\beta\\ell=0\\) and \\(\\cos\\cosh=-1\\)).','Cantilever is \\(\\cos\\cosh=-1\\).']},
+ {q:'A solver returns \\(\\beta\\ell=1.5708\\) as the first clamped–clamped root. Likely mistake?',
+  opts:['correct, it\'s \\(\\pi/2\\)','a spurious root from a \\(\\tan\\) pole; the real first clamped–clamped root is \\(\\approx4.730\\)','\\(\\beta\\ell\\) must be negative','it should be 0'],correct:1,
+  why:['\\(\\pi/2\\) isn\'t a clamped–clamped root.','Right — tan-based forms show a false crossing at \\(\\pi/2\\); use a pole-free form, giving 4.730.','Roots are taken positive.','Zero is the trivial case.']}
+],3);
+}
+</script>
+</body>
+</html>

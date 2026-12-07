@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block 5 · FEM for bars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+
+<header class="strip"><div class="wrap">
+  <p class="eyebrow">Block 5 · Inman §8.1–8.2, 8.4</p>
+  <h1>Finite elements for bars</h1>
+  <p>When the geometry won't give a clean mode shape, discretize. Approximate the displacement with simple shape functions, build element matrices, assemble, and solve a small eigenproblem.</p>
+</div></header>
+
+<section class="band bench"><div class="wrap">
+  <div class="bench-head">
+    <p>One bar element has two nodes. Inside, the displacement is a straight line between the two nodal values — the shape functions \(N_1\) and \(N_2\) do the blending. Drag the nodes.</p>
+    <div class="ctrls">
+      <label for="u1" style="font-weight:600;font-size:15px">u₁</label><input type="range" id="u1" min="-1" max="1" step="0.02" value="0.3">
+      <label for="u2" style="font-weight:600;font-size:15px">u₂</label><input type="range" id="u2" min="-1" max="1" step="0.02" value="-0.6">
+      <button id="pause">Pause</button>
+    </div>
+  </div>
+  <div class="fig hero-fig"><canvas id="c1" aria-label="A two-node bar element showing the linear displacement field between the nodal values"></canvas></div>
+  <div class="readout">
+    <div><b>Shape function 1</b><span>\(N_1 = 1 - x/\ell\)</span></div>
+    <div><b>Shape function 2</b><span>\(N_2 = x/\ell\)</span></div>
+    <div><b>Field</b><span>\(u = N_1 u_1 + N_2 u_2\)</span></div>
+    <div><b>Property</b><span>\(N_i=1\) at node i, 0 at the other</span></div>
+  </div>
+  <p class="note">Each shape function is 1 at its own node and 0 at the other, so the curve always passes through both nodal dots. More elements → the piecewise-linear field hugs the true shape more closely.</p>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 1</div>
+    <h2>Element matrices from energy</h2>
+    <p>Put \(u(x) = N_1 u_1 + N_2 u_2\) into the energy integrals. Strain energy gives the <b>stiffness</b>, kinetic energy the <b>mass</b>:</p>
+    <div class="eq">$$V = \tfrac12\!\int EA\,(u')^2\,dx \;\Rightarrow\; K = \frac{EA}{\ell}\begin{bmatrix}1 & -1\\ -1 & 1\end{bmatrix}$$</div>
+    <div class="eq">$$T = \tfrac12\!\int \rho A\,(\dot u)^2\,dx \;\Rightarrow\; M = \frac{\rho A\ell}{6}\begin{bmatrix}2 & 1\\ 1 & 2\end{bmatrix}$$<small>the "consistent" mass matrix — from the same shape functions</small></div>
+    <p>The <b>lumped</b> alternative just splits the element's mass to its two nodes — diagonal, no integral:</p>
+    <div class="eq">$$M_{\text{lumped}} = \frac{\rho A\ell}{2}\begin{bmatrix}1 & 0\\ 0 & 1\end{bmatrix}$$<small>cheaper, no off-diagonals, slightly less accurate per element</small></div>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c2" aria-label="The two bar shape functions N1 and N2 over the element"></canvas></div>
+    <p class="note">\(N_1\) (falls 1→0) and \(N_2\) (rises 0→1). Their derivatives are constant, which is why K's entries are just \(\pm EA/\ell\).</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step rev">
+  <div class="side">
+    <div class="fig"><canvas id="c3" aria-label="Three element 2x2 matrices assembling into a 4x4 global matrix, overlapping at shared nodes"></canvas></div>
+    <div class="row"><button id="bcbtn" aria-pressed="false">Apply clamped BC (delete node 0)</button></div>
+    <p class="note">Each element's 2×2 drops onto the global grid at its node numbers. Shared nodes receive contributions from two elements, so those diagonal entries <b>add</b> to \(2k\).</p>
+  </div>
+  <div>
+    <div class="fig-num">Step 2</div>
+    <h2>Assemble, then apply BCs</h2>
+    <p>Number the nodes globally. Each element matrix lands in the rows and columns of its own two nodes. Where elements share a node, their entries land on the same cell and simply add.</p>
+    <p>After assembly you have global \(K\) and \(M\). A <b>clamped</b> node can't move, so delete its row and column from both. What's left is the reduced eigenproblem:</p>
+    <div class="eq">$$K\,\phi = \omega^2 M\,\phi$$<small>a small generalized eigenvalue problem — solve for \(\omega^2\) and the mode vectors \(\phi\)</small></div>
+    <p>That's the whole method: shape functions → element \(K,M\) → assemble → delete fixed DOFs → eigensolve.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap step">
+  <div>
+    <div class="fig-num">Step 3</div>
+    <h2>More elements → closer to exact (from above)</h2>
+    <p>Below: a clamped–free bar meshed with a growing number of elements. Dots are the FE natural frequencies (solved live from \(K\phi = \omega^2 M\phi\)); dashed lines are the exact continuous values \((2n-1)\tfrac{\pi}{2}\cdot\tfrac{c}{\ell}\).</p>
+    <ul class="tight">
+      <li>FE always <b>over-predicts</b> — the discrete model is stiffer, so the dots sit <b>above</b> the exact lines and drop toward them.</li>
+      <li>Higher modes need more elements. A coarse mesh nails \(\omega_1\) but is poor for \(\omega_3\).</li>
+    </ul>
+    <div class="key"><b>Convergence from above:</b> refine the mesh and every FE frequency decreases toward the exact answer — it never undershoots.</div>
+  </div>
+  <div class="side">
+    <div class="fig"><canvas id="c4" aria-label="Convergence of FE natural frequencies toward the exact values as elements increase"></canvas></div>
+    <div class="row"><label for="ne">Elements</label><input type="range" id="ne" min="1" max="12" step="1" value="4"><span class="val" id="nev">4</span></div>
+    <p class="val" id="cmsg" aria-live="polite"></p>
+    <p class="note">Consistent mass. Blue \(\omega_1\), dark \(\omega_2\), red \(\omega_3\); dashed = exact.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="quiz" id="quiz"><h2>Check your understanding</h2><p class="sub">Instant feedback; retry until it clicks.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap worked">
+  <h2>Worked problem — one-element FE bar</h2>
+  <p class="sub">The smallest possible finite-element model. Carry it through and see how far off a single element is.</p>
+  <div class="prob">
+    <div>
+      <h3>First natural frequency of a clamped–free bar, one element</h3>
+      <p class="statement">Model a clamped–free bar of length \(\ell\) with a <b>single</b> two-node element and the consistent mass matrix. Find \(\omega_1\), and compare it with the exact value.</p>
+      <div class="gf"><b>Given / find</b>
+        <div>\(K=\tfrac{EA}{\ell}\!\begin{bmatrix}1&-1\\-1&1\end{bmatrix}\), \(\ M=\tfrac{\rho A\ell}{6}\!\begin{bmatrix}2&1\\1&2\end{bmatrix}\)</div>
+        <div>BC: node 1 clamped, \(u_1=0\)</div>
+        <div>Find: \(\omega_1\) vs exact \((\pi/2)\tfrac{c}{\ell}\)</div>
+      </div>
+      <p class="try">Try each step yourself first, then open “Show this step”.</p>
+    </div>
+    <div class="probfig" aria-hidden="true">
+      <svg viewBox="0 0 240 110">
+        <line x1="34" y1="35" x2="34" y2="85" stroke="var(--ink)" stroke-width="3"/>
+        <line x1="34" y1="42" x2="44" y2="50" stroke="var(--ink)"/><line x1="34" y1="56" x2="44" y2="64" stroke="var(--ink)"/><line x1="34" y1="70" x2="44" y2="78" stroke="var(--ink)"/>
+        <rect x="34" y="54" width="170" height="12" fill="var(--zone)" stroke="var(--line)"/>
+        <circle cx="34" cy="60" r="4" fill="var(--ink)"/><circle cx="204" cy="60" r="4" fill="var(--cobalt)"/>
+        <text x="20" y="100" fill="var(--muted)" font-size="11" font-family="Inter">node 1 (fixed)</text>
+        <text x="168" y="100" fill="var(--muted)" font-size="11" font-family="Inter">node 2 (free)</text>
+      </svg>
+    </div>
+  </div>
+
+  <ol class="wsteps">
+    <li class="wstep">
+      <h3><span class="sx">Step 1</span> — Apply the clamped BC</h3>
+      <p class="guide">Node 1 can't move: delete row 1 and column 1 from both matrices.</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        <p>Only the node-2 entry survives in each matrix:</p>
+        $$K_{\text{red}}=\frac{EA}{\ell}[\,1\,],\qquad M_{\text{red}}=\frac{\rho A\ell}{6}[\,2\,]=\frac{\rho A\ell}{3}[\,1\,]$$
+        <p>A single remaining DOF — this is now a one-degree-of-freedom problem.</p>
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 2</span> — Solve the 1-DOF eigenvalue problem</h3>
+      <p class="guide">For a scalar system, \(\omega^2 = K_{\text{red}}/M_{\text{red}}\).</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\omega^2=\frac{K_{\text{red}}}{M_{\text{red}}}=\frac{EA/\ell}{\rho A\ell/3}=\frac{3E}{\rho\ell^2}$$
+        $$\omega_1=\sqrt{\frac{3E}{\rho\ell^2}}=\frac{\sqrt{3}}{\ell}\sqrt{\frac{E}{\rho}}=\boxed{\dfrac{1.732}{\ell}\sqrt{\dfrac{E}{\rho}}}$$
+      </div></details>
+    </li>
+
+    <li class="wstep">
+      <h3><span class="sx">Step 3</span> — Compare with the exact answer</h3>
+      <p class="guide">The exact clamped–free fundamental is \(\omega_1=(\pi/2)\,c/\ell\). How far off is one element?</p>
+      <details class="work"><summary>Show this step</summary><div class="wbody">
+        $$\omega_{1,\text{exact}}=\frac{\pi}{2}\cdot\frac{1}{\ell}\sqrt{\frac{E}{\rho}}=\frac{1.571}{\ell}\sqrt{\frac{E}{\rho}}$$
+        $$\text{error}=\frac{1.732-1.571}{1.571}=10.3\%\ \text{too high}$$
+        <p class="chk">Over-prediction is expected: the assumed straight-line shape is stiffer than the true quarter-sine, so FE always sits above.</p>
+      </div></details>
+    </li>
+
+    <li class="final">
+      <h3>Final answer</h3>
+      $$\boxed{\omega_1=\frac{\sqrt3}{\ell}\sqrt{\frac{E}{\rho}}\approx\frac{1.732}{\ell}\sqrt{\frac{E}{\rho}}\quad(+10.3\%\text{ vs exact }1.571)}$$
+      <p class="series">A two-element lumped-mass model (compute it in the chart above) lands on the <i>low</i> side instead — a nice illustration that consistent and lumped bracket the answer differently.</p>
+      <p class="note">Tie it back: set the convergence chart to 1 element and read \(\omega_1\approx1.73\); slide to more elements and watch it fall toward 1.571.</p>
+    </li>
+  </ol>
+</div></section>
+
+<section class="band" style="background:var(--zone)"><div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,34px);margin-bottom:12px">Consistent vs lumped mass</h2>
+  <p class="lead">Consistent mass comes from the shape functions (full, with off-diagonals, \(M=\tfrac{\rho A\ell}{6}\begin{bmatrix}2&1\\1&2\end{bmatrix}\)); lumped mass splits each element's mass to its nodes (diagonal, \(M=\tfrac{\rho A\ell}{2}I\), cheaper). Both converge; consistent is usually more accurate per element.</p>
+  <nav class="pager" id="pager" aria-label="Lesson navigation" style="margin-top:22px"></nav>
+</div></section>
+
+<script>window.PAGE=5;</script>
+<script src="shared.js"></script>
+<script>
+{
+const V=window.VIB,$=V.$,PI=V.PI;
+function barKM(ne,lumped){const le=1/ne,k=1/le;let K=[],M=[];for(let i=0;i<=ne;i++){K.push(new Array(ne+1).fill(0));M.push(new Array(ne+1).fill(0));}
+ for(let e=0;e<ne;e++){const a=e,b=e+1;K[a][a]+=k;K[b][b]+=k;K[a][b]-=k;K[b][a]-=k;
+  if(lumped){M[a][a]+=le/2;M[b][b]+=le/2;}else{M[a][a]+=2*le/6;M[b][b]+=2*le/6;M[a][b]+=le/6;M[b][a]+=le/6;}}
+ return {K:V.reduce(K,[0]),M:V.reduce(M,[0])};}
+function barFreqs(ne,lumped){const g=barKM(ne,lumped);return V.geneig(g.K,g.M).omega;}
+
+V.wirePause($('pause'));
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c1'));const m=Math.max(40,W*.1),y0=H*.44,amp=H*.3,L=W-2*m;const u1=+$('u1').value,u2=+$('u2').value;
+ V.base(x,m,W,y0);
+ const by=H*.86,bh=H*.12;x.save();x.strokeStyle=col.muted;x.lineWidth=1.5;x.globalAlpha=.7;
+ x.beginPath();for(let i=0;i<=60;i++){const u=i/60;i?x.lineTo(m+u*L,by-(1-u)*bh):x.moveTo(m,by-bh);}x.stroke();
+ x.beginPath();for(let i=0;i<=60;i++){const u=i/60;i?x.lineTo(m+u*L,by-u*bh):x.moveTo(m,by);}x.stroke();x.restore();
+ V.label(x,'N₁',m+8,by-bh-4,col.muted);V.label(x,'N₂',W-m-8,by-bh-4,col.muted);
+ x.strokeStyle=col.cobalt;x.lineWidth=3.4;x.beginPath();x.moveTo(m,y0-amp*u1);x.lineTo(W-m,y0-amp*u2);x.stroke();
+ V.dot(x,m,y0-amp*u1,7,col.red);V.dot(x,W-m,y0-amp*u2,7,col.red);
+ V.label(x,'u₁ = '+u1.toFixed(2),m,y0-amp*u1-14,col.red);V.label(x,'u₂ = '+u2.toFixed(2),W-m,y0-amp*u2-14,col.red);
+ V.label(x,'node 1',m,H-8,col.muted);V.label(x,'node 2',W-m,H-8,col.muted);
+ V.label(x,'u(x) = N₁u₁ + N₂u₂  (linear)',m+L/2,y0-amp-6,col.cobalt);});
+
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c2'));const box={x:36,y:16,w:W-52,h:H-42},mp=V.mapper(box,{xmin:0,xmax:1,ymin:-0.1,ymax:1.1});
+ V.axes(x,mp,{xlabel:'x/ℓ'});
+ V.plotfn(x,mp,u=>1-u,col.cobalt,2.6);V.plotfn(x,mp,u=>u,col.red,2.6);
+ V.mark(x,mp,0,1,col.cobalt,'N₁');V.mark(x,mp,1,1,col.red,'N₂');});
+
+let applyBC=false;
+$('bcbtn').addEventListener('click',e=>{applyBC=!applyBC;e.currentTarget.setAttribute('aria-pressed',String(applyBC));});
+V.anim(()=>{const T=V.time(),col=V.col,{x,W,H}=V.fit($('c3'));const n=4;
+ const gs=Math.min((Math.min(W,H)-50)/n,64),gx=(W-n*gs)/2,gy=18;
+ const hl=Math.floor(T*0.6)%3;
+ const K=[[1,-1,0,0],[-1,2,-1,0],[0,-1,2,-1],[0,0,-1,1]];
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const px=gx+j*gs,py=gy+i*gs;const dropped=applyBC&&(i===0||j===0);const inHL=(i===hl||i===hl+1)&&(j===hl||j===hl+1);
+   x.save();x.fillStyle=dropped?col.zone:col.bg;x.fillRect(px,py,gs,gs);
+   if(inHL&&!dropped){x.globalAlpha=0.2;x.fillStyle=col.cobalt;x.fillRect(px,py,gs,gs);x.globalAlpha=1;}
+   x.strokeStyle=col.line;x.lineWidth=1;x.strokeRect(px,py,gs,gs);
+   x.fillStyle=dropped?col.muted:(K[i][j]===0?col.muted:col.ink);x.font='600 15px "Space Grotesk",sans-serif';x.textAlign='center';x.textBaseline='middle';
+   x.globalAlpha=dropped?0.35:1;x.fillText(String(K[i][j]),px+gs/2,py+gs/2+1);x.restore();}
+ for(let i=0;i<n;i++){V.label(x,'n'+i,gx-14,gy+i*gs+gs/2+4,col.muted);V.label(x,'n'+i,gx+i*gs+gs/2,gy-6,col.muted);}
+ V.label(x,'global K / (EA/ℓ) · element '+(hl+1)+' highlighted'+(applyBC?'  — node 0 deleted':''),W/2,gy+n*gs+22,col.muted);});
+
+let conv={w1:[],w2:[],w3:[]},nes=[];
+(function(){for(let ne=1;ne<=12;ne++){const om=barFreqs(ne,false);nes.push(ne);conv.w1.push(om[0]);conv.w2.push(om[1]||NaN);conv.w3.push(om[2]||NaN);}})();
+const exact=[PI/2,3*PI/2,5*PI/2];
+function cmsg(){const ne=+$('ne').value;$('nev').textContent=String(ne);const om=barFreqs(ne,false);
+ V.tex($('cmsg'),ne+'\\text{ elements: }\\omega_1\\approx'+om[0].toFixed(4)+'\\ (\\text{exact }'+(PI/2).toFixed(4)+',\\ +'+((om[0]/(PI/2)-1)*100).toFixed(2)+'\\%)','w1='+om[0].toFixed(4));}
+$('ne').addEventListener('input',cmsg);V.ready(cmsg);
+V.anim(()=>{const col=V.col,{x,W,H}=V.fit($('c4'));const box={x:42,y:14,w:W-58,h:H-44},mp=V.mapper(box,{xmin:1,xmax:12,ymin:1,ymax:9});
+ V.axes(x,mp,{xlabel:'number of elements'});
+ [[exact[0],col.cobalt],[exact[1],col.ink],[exact[2],col.red]].forEach(([e,c])=>{x.save();x.strokeStyle=c;x.lineWidth=1.5;x.setLineDash([5,5]);x.globalAlpha=.6;x.beginPath();x.moveTo(mp.sx(1),mp.sy(e));x.lineTo(mp.sx(12),mp.sy(e));x.stroke();x.restore();});
+ const series=(arr,c)=>{x.save();x.strokeStyle=c;x.lineWidth=2;x.beginPath();arr.forEach((v,i)=>{if(!isFinite(v)||v>9)return;const px=mp.sx(nes[i]),py=mp.sy(v);i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();x.restore();arr.forEach((v,i)=>{if(isFinite(v)&&v<=9)V.dot(x,mp.sx(nes[i]),mp.sy(v),3.5,c);});};
+ series(conv.w1,col.cobalt);series(conv.w2,col.ink);series(conv.w3,col.red);
+ const ne=+$('ne').value;x.save();x.strokeStyle=col.green;x.setLineDash([3,3]);x.beginPath();x.moveTo(mp.sx(ne),box.y);x.lineTo(mp.sx(ne),box.y+box.h);x.stroke();x.restore();
+ V.label(x,'ω₃',mp.sx(12)-6,mp.sy(exact[2])-8,col.red,'right');V.label(x,'ω₂',mp.sx(12)-6,mp.sy(exact[1])-8,col.ink,'right');V.label(x,'ω₁',mp.sx(12)-6,mp.sy(exact[0])-8,col.cobalt,'right');});
+
+V.quiz('quiz',[
+ {q:'What property defines the bar shape functions \\(N_1, N_2\\)?',
+  opts:['always zero at the nodes','each equals 1 at its own node and 0 at the other','they\'re quadratic','they equal the mode shapes'],correct:1,
+  why:['They\'re 1 at their own node.','Right — that interpolation property makes \\(u=\\sum N_i u_i\\) pass through every nodal value.','Bar shape functions are linear.','They approximate the field, not the exact modes.']},
+ {q:'The bar element stiffness \\(K=\\tfrac{EA}{\\ell}\\begin{bmatrix}1&-1\\\\-1&1\\end{bmatrix}\\) comes from…',
+  opts:['guessing','the strain-energy integral \\(\\tfrac12\\int EA(u\')^2dx\\)','the kinetic energy','Newton\'s law directly'],correct:1,
+  why:['It\'s derived.','Right — substituting \\(u=N_1u_1+N_2u_2\\) into the strain energy gives that K.','Kinetic energy gives the mass matrix.','Energy methods build the element matrices here.']},
+ {q:'When two elements share a node during assembly, their entries there…',
+  opts:['overwrite','add together','are averaged','are ignored'],correct:1,
+  why:['Overwriting loses a contribution.','Right — contributions superpose, so the shared diagonal becomes \\(k+k=2k\\).','Averaging halves the stiffness wrongly.','Both contribute.']},
+ {q:'How do you impose a clamped node?',
+  opts:['set its force to zero','delete that node\'s row and column from K and M','double its stiffness','add a large mass'],correct:1,
+  why:['Zero force is a free condition.','Right — remove the fixed DOF entirely before solving.','A penalty hack, not the method here.','Not the clean way shown.']},
+ {q:'As the mesh is refined, FE natural frequencies approach the exact values…',
+  opts:['from below','from above (too high), because the discrete model is stiffer','exactly, any mesh','erratically'],correct:1,
+  why:['FE over-constrains, so it\'s stiffer.','Right — the assumed shape adds stiffness; FE starts high and decreases toward exact.','One element is already approximate.','Monotonic from above here.']},
+ {q:'A one-element clamped–free bar gives \\(\\omega_1=\\sqrt3\\,c/\\ell\\) vs exact \\((\\pi/2)c/\\ell\\). The ~10% gap is because…',
+  opts:['the solver is wrong','a straight-line shape is stiffer than the true quarter-sine mode','the bar is damped','units are inconsistent'],correct:1,
+  why:['The solver matches by hand.','Right — one linear element can\'t capture the curved mode, so it over-predicts; refine to improve.','No damping.','Units are consistent; it\'s discretization error.']}
+],5);
+}
+</script>
+</body>
+</html>

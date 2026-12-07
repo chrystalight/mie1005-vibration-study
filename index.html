@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theory of Vibration · Final-exam study site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+
+<header class="strip"><div class="wrap">
+  <p class="eyebrow">MIE1005 · Theory of Vibration · Prof. Behdinan</p>
+  <h1>Second-half study site</h1>
+  <p>Seven interactive lessons for the post-midterm material: continuous systems and the dynamic finite-element method. Every figure is live and every number is computed in your browser. Final exam: Dec 8.</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <p class="lead">Work through the blocks in order, or jump to a topic. Each has a short <b>Learn</b> section with animations, then a <b>Check</b> quiz with instant feedback. Your quiz progress is saved on this device.</p>
+  <div class="cards" id="cards"></div>
+  <p class="note" style="margin-top:18px">Scope: Inman Chapters 6 and 8, after the midterm. Trusses (§8.5) are excluded — the prof said they're off the exam. <button id="reset" style="min-height:36px;padding:4px 12px">Reset my progress</button></p>
+</div></section>
+
+<script>window.PAGE=0;</script>
+<script src="shared.js"></script>
+<script>
+{
+const V=window.VIB,$=V.$;
+const desc={
+ 1:'Separation of variables, boundary conditions, and the four-step recipe behind every continuous-system problem.',
+ 2:'The same wave equation with a new wave speed c. Fixed, free, and the tricky end-inertia boundary condition.',
+ 3:'Fourth-order equation, sinh and cosh, and a BC picker that builds the characteristic equation and mode shapes live.',
+ 4:'Each mode is a single-DOF oscillator. Modal damping, Duhamel\'s integral, and why where you hit decides what rings.',
+ 5:'Shape functions, element stiffness and mass, assembly, boundary conditions, and live convergence from above.',
+ 6:'Hermite cubics, 4×4 beam matrices, pinned/clamped/free BCs, and convergence to the exact beam frequencies.',
+ 7:'A quick pass: rectangular and circular (Bessel) membranes, and when the Timoshenko beam correction matters.'
+};
+const host=$('cards');
+V.BLOCKS.forEach(b=>{
+ const p=V.pget(b.n),total=p.total||0,solved=(p.solved||[]).length,done=total>0&&solved>=total;
+ const a=document.createElement('a');a.href=b.file;a.className='card'+(done?' is-done':'');
+ a.innerHTML=
+  '<div class="top"><span class="bn">BLOCK '+b.n+'</span><span class="done">✓ done</span></div>'+
+  '<h3>'+b.title+'</h3>'+
+  '<p>'+desc[b.n]+'</p>'+
+  '<div class="meta"><span class="pill">'+b.sec+'</span><span class="pill">~'+b.min+' min</span>'+(total?'<span class="pill">'+solved+'/'+total+' quiz</span>':'')+'</div>'+
+  '<div class="progress"><i style="width:'+(total?Math.round(solved/total*100):0)+'%"></i></div>';
+ host.appendChild(a);
+});
+$('reset').addEventListener('click',()=>{try{for(let n=1;n<=7;n++)localStorage.removeItem('mie1005:b'+n);}catch(e){}location.reload();});
+}
+</script>
+</body>
+</html>
